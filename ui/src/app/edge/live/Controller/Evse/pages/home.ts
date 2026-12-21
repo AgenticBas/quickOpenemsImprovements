@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, Injector } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 import { filter, take } from "rxjs";
+import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
+import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
 import { OeImageComponent } from "src/app/shared/components/oe-img/oe-img";
 import { UserService } from "src/app/shared/service/user.service";
@@ -38,6 +40,8 @@ export class ModalComponent extends AbstractModal {
     protected img: OeImageComponent["img"] | null = null;
     protected stateLabel: string = "-";
     protected stateColor: string = "medium";
+    /** Schedule for the shared mode timeline; null shows the legacy schedule chart instead */
+    protected modeSchedule: GetSchedule.Response | null = null;
 
     protected readonly CONVERT_TO_MODE_LABEL = ControllerEvseSingleShared.CONVERT_TO_MODE_LABEL(this.translate);
     protected readonly CONVERT_TO_STATE_MACHINE_LABEL = ControllerEvseSingleShared.CONVERT_TO_STATE_MACHINE_LABEL(
@@ -94,6 +98,8 @@ export class ModalComponent extends AbstractModal {
             this.component.id,
             "chargePoint.id",
         );
+
+        void this.loadModeSchedule(this.component.id);
 
         this.evseChargepoint = EvseChargepoint.getEvseChargepoint(this.chargePointComponent);
         if (this.evseChargepoint == null || this.chargePointComponent == null) {
@@ -162,6 +168,17 @@ export class ModalComponent extends AbstractModal {
 
     protected hideFooter() {
         this.showNewFooter = !this.showNewFooter;
+    }
+
+    private async loadModeSchedule(componentId: string): Promise<void> {
+        if (this.edge === null) {
+            return;
+        }
+        const energyScheduler = new EnergyScheduler(this.config, this.edge);
+        await energyScheduler.updateSchedule(this.edge, this.websocket, this.injector);
+        const schedule: GetSchedule.Response = energyScheduler.schedule;
+        this.modeSchedule = schedule.hasModeForEsh(componentId) ? schedule : null;
+        this.ref.markForCheck();
     }
 
     private getStatusIcon(isConnected: boolean, activePhases: 0 | 1 | 2 | 3): OeImageComponent["img"] {

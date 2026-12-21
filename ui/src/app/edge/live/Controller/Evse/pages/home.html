@@ -17,7 +17,11 @@
         </ion-col>
       </ion-row>
     </ion-grid>
-    <scheduleChart class="ion-padding" [refresh]="true" [component]="component" [edge]="edge"></scheduleChart>
+    @if (modeSchedule !== null) {
+      <oe-evse-schedule-mode-chart class="ion-padding" [refresh]="false" [data]="modeSchedule" [edge]="edge" [componentId]="component.id"></oe-evse-schedule-mode-chart>
+    } @else {
+      <scheduleChart class="ion-padding" [refresh]="true" [component]="component" [edge]="edge"></scheduleChart>
+    }
     <powerChart class="ion-padding" [refresh]="true" [component]="component" [edge]="edge"></powerChart>
     @if (payloadFactory !== null) {
       <oe-components-scheduler-one-tasks [payloadFactory]="payloadFactory"></oe-components-scheduler-one-tasks>
