@@ -40,6 +40,9 @@ export class ModalComponent extends AbstractModal {
     protected img: OeImageComponent["img"] | null = null;
     protected stateLabel: string = "-";
     protected stateColor: string = "medium";
+    /** Context line below the state, e.g. "3 Phasen · 156 Wh" */
+    protected contextLine: string | null = null;
+    protected readonly HEADER_STYLE = { name: { fontSize: "large" }, value: { fontSize: "large" } };
     /** Schedule for the shared mode timeline; null shows the legacy schedule chart instead */
     protected modeSchedule: GetSchedule.Response | null = null;
 
@@ -116,7 +119,10 @@ export class ModalComponent extends AbstractModal {
         if (this.component == null) {
             return [];
         }
-        const channelAddresses: ChannelAddress[] = [new ChannelAddress(this.component.id, "StateMachine")];
+        const channelAddresses: ChannelAddress[] = [
+            new ChannelAddress(this.component.id, "StateMachine"),
+            new ChannelAddress(this.component.id, "SessionEnergy"),
+        ];
         const chargePoint: EdgeConfig.Component | null = this.config.getComponentFromOtherComponentsProperty(
             this.component.id,
             "chargePoint.id",
@@ -150,6 +156,12 @@ export class ModalComponent extends AbstractModal {
                 (currentData.allComponents[chargePoint.component.id + "/" + channelId] ?? 0) >
                 ModalComponent.MIN_PHASE_CURRENT,
         ).length as 0 | 1 | 2 | 3;
+        this.contextLine = this.getContextLine(
+            isConnected,
+            activePhases,
+            currentData.allComponents[this.component.id + "/SessionEnergy"] ?? null,
+        );
+
         const statusIcon: OeImageComponent["img"] = this.getStatusIcon(isConnected, activePhases);
         if (statusIcon === null) {
             return;
@@ -179,6 +191,34 @@ export class ModalComponent extends AbstractModal {
         const schedule: GetSchedule.Response = energyScheduler.schedule;
         this.modeSchedule = schedule.hasModeForEsh(componentId) ? schedule : null;
         this.ref.markForCheck();
+    }
+
+    private getContextLine(
+        isConnected: boolean,
+        activePhases: 0 | 1 | 2 | 3,
+        sessionEnergy: number | null,
+    ): string | null {
+        if (isConnected === false) {
+            return null;
+        }
+        const parts: string[] = [];
+        if (activePhases > 0) {
+            parts.push(
+                activePhases +
+                    " " +
+                    (activePhases === 1
+                        ? this.translate.instant("GENERAL.PHASE")
+                        : this.translate.instant("GENERAL.PHASES")),
+            );
+        }
+        if (sessionEnergy !== null) {
+            parts.push(
+                this.translate.instant("EVSE_SINGLE.HOME.ENERGY_SINCE_START") +
+                    " " +
+                    this.Converter.TO_WATT_HOURS(sessionEnergy),
+            );
+        }
+        return parts.length > 0 ? parts.join(" · ") : null;
     }
 
     private getStatusIcon(isConnected: boolean, activePhases: 0 | 1 | 2 | 3): OeImageComponent["img"] {

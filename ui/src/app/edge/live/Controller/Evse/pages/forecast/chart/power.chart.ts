@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy, input } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
 import * as Chart from "chart.js";
@@ -23,6 +23,8 @@ export class SchedulePowerChartComponent extends AbstractHistoryChart implements
     @Input({ required: true }) public refresh!: boolean;
     @Input({ required: true }) public override edge!: Edge;
     @Input({ required: true }) public component!: EdgeConfig.Component;
+    /** Shows only the managed consumption, i.e. the charge power, without grid and production */
+    public readonly showOnlyChargePower = input<boolean>(false);
 
     constructor(
         protected override service: Service,
@@ -173,6 +175,12 @@ export class SchedulePowerChartComponent extends AbstractHistoryChart implements
                     backgroundColor: ColorUtils.rgbStringToRgba(ChartConstants.Colors.YELLOW, 0.2),
                     borderColor: ChartConstants.Colors.ORANGE,
                 });
+
+                if (this.showOnlyChargePower() === true) {
+                    // Keep only the managed consumption, which is the last dataset
+                    datasets.splice(0, datasets.length - 1);
+                    this.colors.splice(0, this.colors.length - 1);
+                }
 
                 this.datasets = datasets;
                 this.loading = false;
