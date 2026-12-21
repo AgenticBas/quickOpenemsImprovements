@@ -85,6 +85,8 @@ await page.goto(liveUrl);
 await page.locator(`text="Wallbox Carport" >> visible=true`).first().click();
 await page.waitForLoadState("networkidle").catch(() => { });
 const carportUrl = page.url();
+// The page scrolls inside ion-content, so a full page screenshot only shows the viewport: use a tall one
+await page.setViewportSize({ width: 1280, height: 1600 });
 async function openCarport() {
 	await page.goto(carportUrl);
 	await page.waitForLoadState("networkidle").catch(() => { });
@@ -102,7 +104,7 @@ for (const [name, values] of scenarios) {
 
 // Smartphone, charging
 overrides = scenarios[5][1];
-await page.setViewportSize({ width: 390, height: 844 });
+await page.setViewportSize({ width: 390, height: 1600 });
 await page.goto(carportUrl);
 await shot("11-smartphone-laedt");
 
