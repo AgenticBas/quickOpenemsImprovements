@@ -4,7 +4,7 @@ import { filter, take } from "rxjs";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
 import { OeImageComponent } from "src/app/shared/components/oe-img/oe-img";
 import { UserService } from "src/app/shared/service/user.service";
-import { EdgeConfig } from "src/app/shared/shared";
+import { ChannelAddress, CurrentData, EdgeConfig } from "src/app/shared/shared";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
@@ -27,12 +27,17 @@ import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
     ],
 })
 export class ModalComponent extends AbstractModal {
+    /** Minimum current in [mA] on a phase to be shown as active */
+    private static readonly MIN_PHASE_CURRENT: number = 1000;
+
     protected payloadFactory: EvsePayloadFactory | null = null;
     protected showNewFooter: boolean = true;
     protected label: string | null = null;
     protected chargePointComponent: EdgeConfig.Component | null = null;
 
     protected img: OeImageComponent["img"] | null = null;
+    protected stateLabel: string = "-";
+    protected stateColor: string = "medium";
 
     protected readonly CONVERT_TO_MODE_LABEL = ControllerEvseSingleShared.CONVERT_TO_MODE_LABEL(this.translate);
     protected readonly CONVERT_TO_STATE_MACHINE_LABEL = ControllerEvseSingleShared.CONVERT_TO_STATE_MACHINE_LABEL(
@@ -47,6 +52,26 @@ export class ModalComponent extends AbstractModal {
     protected readonly CONVERT_TO_ENERGY_LIMIT_LABEL = ControllerEvseSingleShared.CONVERT_TO_ENERGY_LIMIT_LABEL();
     protected oneTasks: OneTaskVM[] = [];
     private readonly injector = inject(Injector);
+    private evseChargepoint: EvseChargepoint | null = null;
+
+    private static getStateColor(state: number | null): string {
+        switch (state) {
+            case ControllerEvseSingleShared.StateMachine.CHARGING:
+            case ControllerEvseSingleShared.StateMachine.CHARGE_RESUMING:
+                return "success";
+            case ControllerEvseSingleShared.StateMachine.CHARGE_PAUSED:
+            case ControllerEvseSingleShared.StateMachine.CHARGE_DISABLED:
+            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_SINGLE_PHASE:
+            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_THREE_PHASE:
+                return "warning";
+            case ControllerEvseSingleShared.StateMachine.EV_CONNECTED:
+            case ControllerEvseSingleShared.StateMachine.FINISHED_EV_STOP:
+            case ControllerEvseSingleShared.StateMachine.FINISHED_ENERGY_SESSION_LIMIT:
+                return "primary";
+            default:
+                return "medium";
+        }
+    }
 
     public override async updateComponent(config: EdgeConfig) {
         return new Promise<void>((res) => {
@@ -70,15 +95,60 @@ export class ModalComponent extends AbstractModal {
             "chargePoint.id",
         );
 
-        const evseChargepoint: EvseChargepoint | null = EvseChargepoint.getEvseChargepoint(this.chargePointComponent);
-        if (evseChargepoint == null || this.chargePointComponent == null) {
+        this.evseChargepoint = EvseChargepoint.getEvseChargepoint(this.chargePointComponent);
+        if (this.evseChargepoint == null || this.chargePointComponent == null) {
             return;
         }
 
-        this.img = evseChargepoint.img;
+        this.img = this.evseChargepoint.img.url != null ? this.evseChargepoint.img : this.getStatusIcon(false, 0);
         const userService = this.injector.get(UserService);
 
         this.payloadFactory = new EvsePayloadFactory(this.edge, userService);
+    }
+
+    protected override getChannelAddresses(): ChannelAddress[] {
+        if (this.component == null) {
+            return [];
+        }
+        const channelAddresses: ChannelAddress[] = [new ChannelAddress(this.component.id, "StateMachine")];
+        const chargePoint: EdgeConfig.Component | null = this.config.getComponentFromOtherComponentsProperty(
+            this.component.id,
+            "chargePoint.id",
+        );
+        if (chargePoint != null) {
+            channelAddresses.push(
+                new ChannelAddress(chargePoint.id, "CurrentL1"),
+                new ChannelAddress(chargePoint.id, "CurrentL2"),
+                new ChannelAddress(chargePoint.id, "CurrentL3"),
+            );
+        }
+        return channelAddresses;
+    }
+
+    protected override onCurrentData(currentData: CurrentData): void {
+        if (this.component == null) {
+            return;
+        }
+        const state: number | null = currentData.allComponents[this.component.id + "/StateMachine"] ?? null;
+        this.stateLabel = this.CONVERT_TO_STATE_MACHINE_LABEL(state);
+        this.stateColor = ModalComponent.getStateColor(state);
+
+        const chargePoint: EvseChargepoint | null = this.evseChargepoint;
+        if (chargePoint == null || chargePoint.img.url != null) {
+            // Prefer the product picture, if one exists
+            return;
+        }
+
+        const isConnected: boolean = state != null && state >= ControllerEvseSingleShared.StateMachine.EV_CONNECTED;
+        const activePhases = ["CurrentL1", "CurrentL2", "CurrentL3"].filter(
+            (channelId) =>
+                (currentData.allComponents[chargePoint.component.id + "/" + channelId] ?? 0) >
+                ModalComponent.MIN_PHASE_CURRENT,
+        ).length as 0 | 1 | 2 | 3;
+        const statusIcon: OeImageComponent["img"] = this.getStatusIcon(isConnected, activePhases);
+        if (this.img?.url !== statusIcon?.url || this.img?.color !== statusIcon?.color) {
+            this.img = statusIcon;
+        }
     }
 
     protected override getFormGroup(): FormGroup {
@@ -90,6 +160,17 @@ export class ModalComponent extends AbstractModal {
 
     protected hideFooter() {
         this.showNewFooter = !this.showNewFooter;
+    }
+
+    private getStatusIcon(isConnected: boolean, activePhases: 0 | 1 | 2 | 3): OeImageComponent["img"] {
+        if (this.evseChargepoint == null) {
+            return null;
+        }
+        return {
+            url: this.evseChargepoint.getStatusIconUrl(isConnected, activePhases),
+            width: 70,
+            color: "var(--ion-color-" + this.stateColor + ")",
+        };
     }
 }
 
