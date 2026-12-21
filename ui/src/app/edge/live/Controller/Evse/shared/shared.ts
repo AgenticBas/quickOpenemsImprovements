@@ -352,6 +352,25 @@ export namespace ControllerEvseSingleShared {
     /** Modes in the order of their index in the ActualMode channel */
     const MODES: Mode[] = [Mode.ZERO, Mode.MINIMUM, Mode.SURPLUS, Mode.FORCE];
 
+    /**
+     * Gets the mode to show: without a vehicle the controller applies no mode, so the configured base mode is shown.
+     *
+     * @param isConnected True if a vehicle is connected
+     * @param actualMode The currently applied mode, 0 to 3
+     * @param baseMode The configured base mode
+     * @returns The mode as index 0 to 3, null if unknown
+     */
+    export function getShownMode(
+        isConnected: boolean,
+        actualMode: number | null,
+        baseMode: Mode | null,
+    ): number | null {
+        if (isConnected === true || baseMode === null) {
+            return actualMode;
+        }
+        return MODES.indexOf(baseMode);
+    }
+
     function isScheduleOverride(actualMode: number | null, baseMode: Mode | null): boolean {
         if (actualMode === null || baseMode === null) {
             return false;

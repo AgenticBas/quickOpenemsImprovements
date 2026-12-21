@@ -52,7 +52,10 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         img: null,
     });
     private readonly convertToStateLabel = ControllerEvseSingleShared.CONVERT_TO_STATE_MACHINE_LABEL(this.translate);
+    private readonly convertToModeLabel = ControllerEvseSingleShared.CONVERT_TO_ACTUAL_MODE_LABEL(this.translate);
     private component: EdgeConfig.Component | null = null;
+    private isConnected: boolean = false;
+    private baseMode: ControllerEvseSingleShared.Mode | null = null;
     private chargePoint: EvseChargepoint | null = null;
 
     private static getStateColor(state: number | null): string {
@@ -120,6 +123,8 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         const state: number | null = values[component.id + "/StateMachine"] ?? null;
         const color = EvseSingleHomeComponent.getStateColor(state);
         const isConnected: boolean = state !== null && state >= ControllerEvseSingleShared.StateMachine.EV_CONNECTED;
+        this.isConnected = isConnected;
+        this.baseMode = values[component.id + "/_PropertyMode"] ?? null;
         const chargePointId = this.chargePoint?.component.id ?? null;
         const activePhases = ["CurrentL1", "CurrentL2", "CurrentL3"].filter(
             (channelId) => (values[chargePointId + "/" + channelId] ?? 0) > EvseSingleHomeComponent.MIN_PHASE_CURRENT,
@@ -133,7 +138,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                 this.translate,
                 state,
                 values[component.id + "/ActualMode"] ?? null,
-                values[component.id + "/_PropertyMode"] ?? null,
+                this.baseMode,
             ),
             img: this.getImage(isConnected, activePhases, color),
         });
@@ -195,7 +200,10 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                 type: "channel-line",
                 name: this.translate.instant("GENERAL.MODE"),
                 channel: new ChannelAddress(component.id, "ActualMode").toString(),
-                converter: ControllerEvseSingleShared.CONVERT_TO_ACTUAL_MODE_LABEL(this.translate),
+                converter: (actualMode: number | null) =>
+                    this.convertToModeLabel(
+                        ControllerEvseSingleShared.getShownMode(this.isConnected, actualMode, this.baseMode),
+                    ),
                 style: EvseSingleHomeComponent.LARGE,
                 cssClass: "ion-padding-top",
             },

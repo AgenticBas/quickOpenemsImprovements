@@ -51,3 +51,16 @@ describe("ControllerEvseSingleShared#getHint", () => {
         expect(ControllerEvseSingleShared.getHint(translate, null, null, null)).toBeNull();
     });
 });
+
+describe("ControllerEvseSingleShared#getShownMode", () => {
+    const Mode = ControllerEvseSingleShared.Mode;
+
+    it("shows the applied mode while a vehicle is connected", () => {
+        expect(ControllerEvseSingleShared.getShownMode(true, 3, Mode.SURPLUS)).toBe(3);
+    });
+
+    it("shows the base mode without a vehicle", () => {
+        expect(ControllerEvseSingleShared.getShownMode(false, 0, Mode.SURPLUS)).toBe(2);
+        expect(ControllerEvseSingleShared.getShownMode(false, 0, null)).toBe(0);
+    });
+});
