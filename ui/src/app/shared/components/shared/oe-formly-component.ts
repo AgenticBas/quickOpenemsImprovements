@@ -10,6 +10,8 @@ import { RouteService } from "../../service/route/route.service";
 import { UserService } from "../../service/user.service";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service, Websocket } from "../../shared";
 import { SharedModule } from "../../shared.module";
+import type { PageGuide } from "../../tour/page-guide";
+import type { TutorialTargetId } from "../../tour/tutorial-target-id";
 import { TIntRange } from "../../type/utility";
 import { Icon } from "../../type/widget";
 import { AssertionUtils } from "../../utils/assertions/assertions.utils";
@@ -481,6 +483,7 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
                                 : {}),
                             ...(view.useCiFont != null ? { useCiFont: view.useCiFont } : {}),
                             ...(view.tourId != null ? { tourId: view.tourId } : {}),
+                            guide: view.guide ?? null,
                         },
                     ],
                     onSubmit: (fg: FormGroup) => {
@@ -516,6 +519,8 @@ export type OeFormlyView<T = unknown> = {
     useCiFont?: boolean;
     helpKey?: string | null;
     tourId?: string | null;
+    /** Guide explaining this page and its sub pages */
+    guide?: PageGuide | null;
     icon?: Icon;
     component?: EdgeConfig.Component | null;
     edge?: Edge;
@@ -569,6 +574,8 @@ export type OeFormlyField<T = any> = (
     leftColumnWidth?: TIntRange<0, 101>;
     /** CSS class to apply to the wrapper component of this line */
     componentWrapperCssClass?: string;
+    /** Marks this line as target of guided tours */
+    tourId?: TutorialTargetId;
 };
 
 export namespace OeFormlyField {

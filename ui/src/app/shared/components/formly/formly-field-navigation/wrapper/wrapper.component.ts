@@ -6,6 +6,8 @@ import { OeFormlyField } from "../../../shared/oe-formly-component";
 @Component({
     selector: "oe-formly-wrapper",
     standalone: true,
+    // Inline elements report no size to observers, e.g. of guided tours highlighting a line
+    host: { style: "display: block" },
     template: `
         <div
             #projectedContent

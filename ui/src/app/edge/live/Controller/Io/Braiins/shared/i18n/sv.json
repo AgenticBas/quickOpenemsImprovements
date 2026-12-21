@@ -1,5 +1,11 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Grundläget gäller alltid när inget schema är aktivt.",
+            "MODE": "Tidslinjen visar när minern är på eller av.",
+            "POWER": "Kurvan visar minerns effekt under de senaste timmarna och prognosen för de kommande.",
+            "SCHEDULE": "Ett schema har företräde framför grundläget under den valda tiden."
+        },
         "MODE": {
             "ACTIVE_MODE": "Läge",
             "LABEL": "Grundläge",

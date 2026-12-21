@@ -2,8 +2,9 @@ import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inje
 import { IonicModule } from "@ionic/angular";
 import { TranslatePipe } from "@ngx-translate/core";
 import { addIcons } from "ionicons";
+import { environment } from "src/environments";
 import { Service } from "../service/service";
-import { NAVIGATION_TOUR } from "./navigation-tour";
+import { NAVIGATION_TOUR, NavigationTourConfig } from "./navigation-tour";
 import { TourPosition, TourStep } from "./tour-step";
 import { TourService } from "./tour.service";
 import { IonicAccordionElement, IonicAccordionGroupElement, getActiveTourTarget, getBoundingRect, getOpenAccordionValues, getPaddedHighlightRects, getUntransformedSize, isFullyInViewport, selectTooltipPlacement, } from "./tour.utils";
@@ -34,8 +35,8 @@ export class TourOverlayComponent {
     private readonly tourService = inject(TourService);
     /** Smartphones show a smaller tooltip, so it leaves room for the targets on the small screen. */
     private readonly isSmartphone = inject(Service).getIsSmartphoneResolution();
-    /** Avatar of the theme tour presenting the step texts, if the theme provides one. */
-    private readonly avatar = inject(NAVIGATION_TOUR)?.avatar ?? null;
+    /** Avatar presenting the step texts: of the theme tour, else the assistant of the theme, if it provides one. */
+    private readonly avatar = inject(NAVIGATION_TOUR)?.avatar ?? TourOverlayComponent.getAssistantAvatar();
 
     private readonly highlightRects = signal<DOMRect[]>([]);
     private readonly viewportSize = signal({ width: window.innerWidth, height: window.innerHeight });
@@ -137,6 +138,11 @@ export class TourOverlayComponent {
     private get highlightPadding(): number {
         const viewport = this.viewportSize();
         return Math.min(viewport.width, viewport.height) * 0.005;
+    }
+
+    private static getAssistantAvatar(): NavigationTourConfig["avatar"] {
+        const assistant = environment.icons.ASSISTANT;
+        return assistant == null ? null : { name: "oe-assistant", src: assistant.ICON };
     }
 
     @HostListener("window:resize")
@@ -260,6 +266,10 @@ export class TourOverlayComponent {
 
         for (const target of targets) {
             this.targetResizeObserver.observe(target);
+            // Content loading above the target moves it without changing its size, but resizes the common parent
+            if (target.parentElement != null) {
+                this.targetResizeObserver.observe(target.parentElement);
+            }
         }
     }
 

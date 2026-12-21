@@ -1,5 +1,11 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Pagrindinis režimas galioja visada, kai nėra aktyvaus grafiko.",
+            "MODE": "Laiko juosta rodo, kada kasimo įrenginys įjungtas arba išjungtas.",
+            "POWER": "Kreivė rodo pastarųjų valandų kasimo įrenginio galią ir artimiausių valandų prognozę.",
+            "SCHEDULE": "Grafikas pasirinktu laiku turi pirmenybę prieš pagrindinį režimą."
+        },
         "MODE": {
             "ACTIVE_MODE": "Režimas",
             "LABEL": "Pagrindinis režimas",

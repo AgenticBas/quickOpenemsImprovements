@@ -1,5 +1,11 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "De basismodus geldt altijd wanneer er geen planning actief is.",
+            "MODE": "De tijdlijn laat zien wanneer de miner aan of uit is.",
+            "POWER": "De curve toont het vermogen van de miner in de afgelopen uren en de prognose voor de komende uren.",
+            "SCHEDULE": "Een planning heeft gedurende de gekozen tijd voorrang op de basismodus."
+        },
         "MODE": {
             "ACTIVE_MODE": "Modus",
             "LABEL": "Basismodus",

@@ -1,5 +1,11 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Der Grundmodus gilt immer dann, wenn kein Zeitplan aktiv ist.",
+            "MODE": "Der Zeitstrahl zeigt, wann der Miner an oder aus ist.",
+            "POWER": "Die Kurve zeigt die Leistung des Miners in den letzten Stunden und die Prognose für die nächsten.",
+            "SCHEDULE": "Ein Zeitplan übersteuert den Grundmodus für die gewählte Zeit."
+        },
         "MODE": {
             "ACTIVE_MODE": "Modus",
             "LABEL": "Grundmodus",

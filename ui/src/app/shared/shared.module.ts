@@ -85,6 +85,7 @@ import tourJa from "./tour/i18n/ja.json";
 import tourLt from "./tour/i18n/lt.json";
 import tourNl from "./tour/i18n/nl.json";
 import tourSv from "./tour/i18n/sv.json";
+import { PageGuideButtonComponent } from "./tour/page-guide-button.component";
 import { Language } from "./type/language";
 
 export function registerTranslateExtension(translate: TranslateService) {
@@ -231,6 +232,7 @@ export function PersonNameProhibitedCharactersValidator(control: FormControl): V
 @NgModule({
     imports: [
         FavoriteButtonComponent,
+        PageGuideButtonComponent,
         SystemStatusComponent,
         PickdateComponentModule,
         BaseChartDirective,

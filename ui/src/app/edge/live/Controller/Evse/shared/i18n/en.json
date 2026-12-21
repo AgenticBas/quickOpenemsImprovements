@@ -1,5 +1,13 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "The base mode applies whenever no schedule is active.",
+            "ENERGY_LIMIT": "Charging ends once the set amount of energy is reached. At 0 kWh there is no limit.",
+            "MODE": "The timeline shows which mode applies when.",
+            "POWER": "The curve shows the charging power of the last hours and the forecast for the next ones.",
+            "SCHEDULE": "A schedule overrides the base mode for the selected time, for example for fast charging at night.",
+            "STATUS": "This shows what the charge point is doing right now. If there is a hint about it, it is shown right below."
+        },
         "HOME": {
             "ACTUAL_MODE": {
                 "LABEL": "Actual Mode"

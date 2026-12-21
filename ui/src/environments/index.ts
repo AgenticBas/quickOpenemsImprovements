@@ -297,6 +297,8 @@ export interface Environment {
     };
     readonly PRODUCT_TYPES: (translate: TranslateService) => Filter | null;
     readonly ENVIRONMENT_PROVIDERS: EnvironmentProviders[];
+    /** Starts the guide of a consumer page automatically when a user opens it for the first time */
+    readonly PAGE_GUIDE_AUTO_START: boolean;
     readonly CLEANED_FACTORIES: (config: EdgeConfig) => EdgeConfig["factories"];
     readonly CLEANED_UPDATEABLES: (updateables: UpdateableState[]) => UpdateableState[];
 }

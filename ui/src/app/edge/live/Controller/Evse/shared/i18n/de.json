@@ -1,5 +1,13 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Der Grundmodus gilt immer dann, wenn kein Zeitplan aktiv ist.",
+            "ENERGY_LIMIT": "Ist die eingestellte Energiemenge erreicht, endet die Ladung. Bei 0 kWh gibt es kein Limit.",
+            "MODE": "Der Zeitstrahl zeigt, welcher Modus wann gilt.",
+            "POWER": "Die Kurve zeigt die Ladeleistung der letzten Stunden und die Prognose für die nächsten.",
+            "SCHEDULE": "Ein Zeitplan übersteuert den Grundmodus für die gewählte Zeit, zum Beispiel für Schnellladen in der Nacht.",
+            "STATUS": "Hier steht, was die Wallbox gerade macht. Gibt es dazu einen Hinweis, steht er direkt darunter."
+        },
         "HOME": {
             "ACTUAL_MODE": {
                 "LABEL": "Aktiver Modus"

@@ -27,6 +27,17 @@ export const TutorialTargetId = defineUniqueValues({
     ENERGY_JOURNEY_APP_CENTER: "energy-journey-appcenter",
     PROFILE_ALERTING: "profile-alerting",
     PROFILE_INFO: "profile-info",
+
+    // Consumer pages
+    CONSUMER_SCHEDULE: "consumer-schedule",
+    EVSE_STATUS: "evse-status",
+    EVSE_POWER: "evse-power",
+    EVSE_MODE: "evse-mode",
+    EVSE_BASE_MODE: "evse-base-mode",
+    EVSE_ENERGY_LIMIT: "evse-energy-limit",
+    BRAIINS_POWER: "braiins-power",
+    BRAIINS_MODE: "braiins-mode",
+    BRAIINS_BASE_MODE: "braiins-base-mode",
 });
 
 export type TutorialTargetId = (typeof TutorialTargetId)[keyof typeof TutorialTargetId];

@@ -12,6 +12,7 @@ import { UserService } from "../service/user.service";
 import { Language } from "../type/language";
 import { DocsUtils } from "../utils/docs/docs.utils";
 import { NAVIGATION_TOUR, NavigationTour } from "./navigation-tour";
+import { PageGuide } from "./page-guide";
 import { TourStep } from "./tour-step";
 import { getActiveTourTarget, getTourVersion } from "./tour.utils";
 
@@ -41,8 +42,13 @@ export class TourService {
     private loadedNavigationTour: Promise<NavigationTour> | null = null;
     /** Id of the latest step request; older pending requests are discarded. */
     private stepRequestId = 0;
-    /** Set once the tour ended, so it does not start automatically again in this session, even if storing failed. */
-    private hasEndedForSession = false;
+    /** Page guide that is currently shown, or `null` for the navigation tour. */
+    private activePageGuide: { readonly id: PageGuide["id"]; readonly route: string } | null = null;
+    /**
+     * Ids of the page guides, or `null` for the navigation tour, that ended in this session. They do not start
+     * automatically again, even if storing their state failed.
+     */
+    private readonly endedForSession = new Set<PageGuide["id"] | null>();
 
     /**
      * Checks whether the navigation tour is available for the current device layout.
@@ -73,7 +79,7 @@ export class TourService {
      * tour already ended in this session.
      */
     public startNavigationTourIfNeeded(): void {
-        if (this.hasEndedForSession) {
+        if (this.endedForSession.has(null)) {
             return;
         }
 
@@ -84,6 +90,64 @@ export class TourService {
 
         const tutorialState = user.settings[UserSettings.TUTORIAL_STATE];
         this.startNavigationTourWhen((steps) => !this.hasSeenTourVersion(tutorialState, steps));
+    }
+
+    /**
+     * Checks whether page guides are available.
+     *
+     * Unlike the navigation tour they do not need a theme or a backend, as they can be started with a button. They only
+     * explain the pages of the new navigation.
+     *
+     * @returns Whether {@link startPageGuide} would start a guide.
+     */
+    public canStartPageGuide(): boolean {
+        const position = this.navigationService.position();
+        return position === "left" || position === "bottom";
+    }
+
+    /**
+     * Starts the guide of a page.
+     *
+     * @param guide Guide to show.
+     */
+    public startPageGuide(guide: PageGuide): void {
+        const route = this.getRouteBelowEdge(this.router.url);
+        // The page may finish loading after the user has already left it
+        if (!this.canStartPageGuide() || this.isActive() || route?.endsWith(guide.path) !== true) {
+            return;
+        }
+
+        this.activePageGuide = { id: guide.id, route };
+        this.start(
+            guide.steps
+                .map((step) => ({ ...step, route: step.route == null ? route : this.getSubPageRoute(step.route) }))
+                .filter((step): step is typeof step & { route: string } => step.route != null),
+        );
+    }
+
+    /**
+     * Starts the guide of a page automatically when the user opens this type of page for the first time.
+     *
+     * Requires a theme with automatic page guides and a backend, as a local edge cannot store that the user has seen
+     * it.
+     *
+     * @param guide Guide of the opened page.
+     */
+    public startPageGuideIfNeeded(guide: PageGuide): void {
+        const user = this.userService.currentUser();
+        if (
+            !environment.PAGE_GUIDE_AUTO_START ||
+            environment.backend === "OpenEMS Edge" ||
+            user == null ||
+            this.endedForSession.has(guide.id)
+        ) {
+            return;
+        }
+
+        const state = user.settings[UserSettings.PAGE_GUIDE_STATES]?.[guide.id];
+        if (!this.hasSeenTourVersion(state, guide.steps)) {
+            this.startPageGuide(guide);
+        }
     }
 
     public start(steps: TourStep[]): void {
@@ -153,8 +217,16 @@ export class TourService {
 
     /** Finishes the tour and stores that it was completed. */
     private complete(): void {
+        const guide = this.activePageGuide;
         this.persistTutorialState("completed");
         this.reset();
+
+        if (guide != null) {
+            // Lead back from the last explained sub page
+            this.navigateToRoute(guide.route).catch((error: unknown) =>
+                console.error("Failed to return to the explained page.", error),
+            );
+        }
     }
 
     /** Stops the tour after a technical problem without storing a state, so a failure does not dismiss it for good. */
@@ -192,6 +264,34 @@ export class TourService {
             });
     }
 
+    /**
+     * Gets the route of a page as used by {@link TourStep.route}.
+     *
+     * @param url Absolute url of the page.
+     * @returns The route without device and query parameters, or `null` outside of the current edge.
+     */
+    private getRouteBelowEdge(url: string): string | null {
+        const edgeUrl = "device/" + this.service.currentEdge()?.id;
+        const path = url.split("?")[0].replace(/^\/+/, "");
+        return path.startsWith(edgeUrl + "/") ? path.slice(edgeUrl.length) : null;
+    }
+
+    /**
+     * Resolves a sub page of the current page via the navigation.
+     *
+     * The navigation only offers sub pages available to the user and knows where they are located: below a favorite,
+     * for example, they belong to the live view.
+     *
+     * @param path End of the sub page's url, e.g. `/schedule`.
+     * @returns The route of the sub page, or `null` if the current page does not have it.
+     */
+    private getSubPageRoute(path: string): string | null {
+        const subPage = this.navigationService
+            .currentNode()
+            ?.children.find((child) => child.routerLink.baseString.endsWith(path));
+        return subPage == null ? null : this.getRouteBelowEdge(subPage.routerLink.baseString);
+    }
+
     private loadNavigationTour(): Promise<NavigationTour> {
         const config = this.navigationTour;
         if (config == null) {
@@ -222,14 +322,21 @@ export class TourService {
     }
 
     private persistTutorialState(state: TutorialState["state"]): void {
-        if (this.steps().length === 0) {
+        // A local edge does not store user settings
+        if (this.steps().length === 0 || environment.backend === "OpenEMS Edge") {
             return;
         }
 
         const tutorialState: TutorialState = { state, uiVersion };
-        this.userService
-            .updateUserSettingsWithProperty(UserSettings.TUTORIAL_STATE, tutorialState)
-            .catch((error: unknown) => console.error("Failed to store tutorial state.", error));
+        const guide = this.activePageGuide;
+        const update =
+            guide == null
+                ? this.userService.updateUserSettingsWithProperty(UserSettings.TUTORIAL_STATE, tutorialState)
+                : this.userService.updateUserSettingsWithProperty(UserSettings.PAGE_GUIDE_STATES, {
+                      ...this.userService.currentUser()?.settings[UserSettings.PAGE_GUIDE_STATES],
+                      [guide.id]: tutorialState,
+                  });
+        update.catch((error: unknown) => console.error("Failed to store tutorial state.", error));
     }
 
     /**
@@ -265,7 +372,7 @@ export class TourService {
             return;
         }
 
-        const isAtStepRoute = await this.navigateToStepRoute(step);
+        const isAtStepRoute = await this.navigateToRoute(step.route ?? null);
         if (!this.isLatestStepRequest(requestId)) {
             return;
         }
@@ -304,18 +411,18 @@ export class TourService {
     }
 
     /**
-     * Navigates to the route of a step unless it is already active.
+     * Navigates to a route of the current edge unless it is already active.
      *
-     * @param step Step whose route should be shown.
-     * @returns Whether the step route is shown; steps without route or without selected edge stay on the current page.
+     * @param route Route that should be shown, e.g. of a step.
+     * @returns Whether the route is shown; without route or without selected edge the current page stays open.
      */
-    private async navigateToStepRoute(step: TourStep): Promise<boolean> {
+    private async navigateToRoute(route: string | null): Promise<boolean> {
         const currentEdge = this.service.currentEdge();
-        if (step.route == null || currentEdge == null) {
+        if (route == null || currentEdge == null) {
             return true;
         }
 
-        const targetUrl = "/device/" + currentEdge.id + step.route;
+        const targetUrl = "/device/" + currentEdge.id + route;
         const isAlreadyAtTarget = isRouteActive(targetUrl, this.router, {
             paths: "exact",
             queryParams: "ignored",
@@ -391,7 +498,8 @@ export class TourService {
     }
 
     private reset(): void {
-        this.hasEndedForSession = true;
+        this.endedForSession.add(this.activePageGuide?.id ?? null);
+        this.activePageGuide = null;
         this.stepRequestId++;
         this.activeStep.set(null);
         this.steps.set([]);

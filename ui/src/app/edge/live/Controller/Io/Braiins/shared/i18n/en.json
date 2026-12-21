@@ -1,5 +1,11 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "The base mode applies whenever no schedule is active.",
+            "MODE": "The timeline shows when the miner is on or off.",
+            "POWER": "The curve shows the power of the miner in the last hours and the forecast for the next ones.",
+            "SCHEDULE": "A schedule overrides the base mode for the selected time."
+        },
         "MODE": {
             "ACTIVE_MODE": "Mode",
             "LABEL": "Base mode",

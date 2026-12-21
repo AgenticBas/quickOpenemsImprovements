@@ -1,5 +1,13 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Le mode de base s’applique toujours lorsqu’aucune planification n’est active.",
+            "ENERGY_LIMIT": "La charge s’arrête dès que la quantité d’énergie définie est atteinte. À 0 kWh, il n’y a pas de limite.",
+            "MODE": "La chronologie montre quel mode s’applique à quel moment.",
+            "POWER": "La courbe montre la puissance de charge des dernières heures et la prévision pour les prochaines.",
+            "SCHEDULE": "Une planification est prioritaire sur le mode de base pendant la durée choisie, par exemple pour une charge rapide la nuit.",
+            "STATUS": "Vous voyez ici ce que fait actuellement la borne de recharge. S’il y a une remarque à ce sujet, elle est affichée juste en dessous."
+        },
         "HOME": {
             "ACTUAL_MODE": {
                 "LABEL": "Mode actuel"
@@ -10,7 +18,7 @@
                 "PAUSED_SURPLUS": "Pour le moment, l'énergie solaire ne suffit pas tout à fait pour la puissance de charge minimale. Dès qu'il y a de nouveau assez de surplus PV, la charge reprend d'elle-même.",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Le surplus PV ne suffit pas actuellement pour 3 phases. La charge continue dans un instant en monophasé, afin que le plus d'énergie solaire possible aille dans le véhicule.",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Il y a davantage de surplus PV. La borne passe en triphasé et fait une courte pause pour cela.",
-                "SCHEDULE_OVERRIDE": "Un planning est actuellement prioritaire sur le mode de charge {{mode}}. Ensuite, la charge continue automatiquement avec {{mode}}."
+                "SCHEDULE_OVERRIDE": "Une planification est actuellement prioritaire sur le mode de charge {{mode}}. Ensuite, la charge continue automatiquement avec {{mode}}."
             },
             "POWER": "Puissance",
             "STATE_MACHINE": {

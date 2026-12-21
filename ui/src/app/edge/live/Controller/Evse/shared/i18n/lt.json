@@ -1,5 +1,13 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Pagrindinis režimas galioja visada, kai nėra aktyvaus grafiko.",
+            "ENERGY_LIMIT": "Pasiekus nustatytą energijos kiekį, įkrovimas baigiamas. Esant 0 kWh, ribos nėra.",
+            "MODE": "Laiko juosta rodo, kuris režimas kada galioja.",
+            "POWER": "Kreivė rodo pastarųjų valandų įkrovimo galią ir artimiausių valandų prognozę.",
+            "SCHEDULE": "Grafikas pasirinktu laiku turi pirmenybę prieš pagrindinį režimą, pavyzdžiui, greitam įkrovimui naktį.",
+            "STATUS": "Čia rodoma, ką įkrovimo stotelė daro dabar. Jei yra su tuo susijusi pastaba, ji rodoma iškart žemiau."
+        },
         "HOME": {
             "ACTUAL_MODE": {
                 "LABEL": "Dabartinis režimas"

@@ -1,5 +1,13 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Grundläget gäller alltid när inget schema är aktivt.",
+            "ENERGY_LIMIT": "När den inställda energimängden har uppnåtts avslutas laddningen. Vid 0 kWh finns ingen gräns.",
+            "MODE": "Tidslinjen visar vilket läge som gäller när.",
+            "POWER": "Kurvan visar laddeffekten under de senaste timmarna och prognosen för de kommande.",
+            "SCHEDULE": "Ett schema har företräde framför grundläget under den valda tiden, till exempel för snabbladdning på natten.",
+            "STATUS": "Här visas vad laddstationen gör just nu. Finns det en upplysning om detta visas den direkt under."
+        },
         "HOME": {
             "ACTUAL_MODE": {
                 "LABEL": "Faktiskt läge"

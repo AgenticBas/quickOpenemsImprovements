@@ -8,6 +8,7 @@ import { DataService } from "src/app/shared/components/shared/dataservice";
 import { Name } from "src/app/shared/components/shared/name";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, ViewContext, } from "src/app/shared/components/shared/oe-formly-component";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service } from "src/app/shared/shared";
+import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 
 @Component({
@@ -55,6 +56,7 @@ export class EvseEnergyLimitComponent extends AbstractFormlyComponent {
             },
             {
                 type: "range-button-from-form-control-line",
+                tourId: TutorialTargetId.EVSE_ENERGY_LIMIT,
                 controlName: "manualEnergySessionLimit",
                 properties: {
                     tickMin: 0,

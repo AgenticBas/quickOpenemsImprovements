@@ -1,5 +1,11 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "El modo básico se aplica siempre que no haya ningún programa activo.",
+            "MODE": "La línea de tiempo muestra cuándo está encendido o apagado el minero.",
+            "POWER": "La curva muestra la potencia del minero en las últimas horas y la previsión para las próximas.",
+            "SCHEDULE": "Un programa tiene prioridad sobre el modo básico durante el tiempo elegido."
+        },
         "MODE": {
             "ACTIVE_MODE": "Modo",
             "LABEL": "Modo básico",

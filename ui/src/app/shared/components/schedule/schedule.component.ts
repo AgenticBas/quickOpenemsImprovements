@@ -16,6 +16,7 @@ import { EdgeConfig, Service, Websocket } from "src/app/shared/shared";
 import { CommonUiModule } from "../../common-ui.module";
 import { PipeComponentsModule } from "../../pipe/pipe.module";
 import { RouteService } from "../../service/route/route.service";
+import { TutorialTargetId } from "../../tour/tutorial-target-id";
 import { Language } from "../../type/language";
 import { ComponentsBaseModule } from "../components.module";
 import { FlatWidgetButtonComponent } from "../flat/flat-widget-button/flat-widget-button";
@@ -67,6 +68,7 @@ export class ScheduleComponent extends AbstractModal {
     protected canWrite: boolean = false;
 
     protected readonly taskService = inject(TaskService);
+    private readonly tutorialTargetId = TutorialTargetId;
     private readonly routeService = inject(RouteService);
     private readonly injector = inject(Injector);
 

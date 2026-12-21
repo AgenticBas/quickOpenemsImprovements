@@ -7,10 +7,12 @@ import { DefaultTypes } from "src/app/shared/type/defaulttypes";
 import { environment } from "src/environments";
 import { version as uiVersion } from "../../../../package.json";
 import { NavigationService } from "../components/navigation/service/navigation.service";
+import { NavigationTree } from "../components/navigation/shared";
 import { TutorialState, User, UserSettings } from "../jsonrpc/shared";
 import { Service } from "../service/service";
 import { UserService } from "../service/user.service";
 import { NAVIGATION_TOUR, NavigationTour, NavigationTourConfig } from "./navigation-tour";
+import { PageGuide } from "./page-guide";
 import { TourStep } from "./tour-step";
 import { TourService } from "./tour.service";
 import { getActiveTourTarget } from "./tour.utils";
@@ -50,6 +52,15 @@ const THEME_TOUR_STEP: TourStep = {
 
 const THEME_MOBILE_TOUR_STEP: TourStep = { ...THEME_TOUR_STEP, id: "mobile-intro" };
 
+const PAGE_GUIDE: PageGuide = {
+    id: "evse",
+    path: "/evse/ctrlEvseSingle0",
+    steps: [
+        { id: "status", version: "2027.1.0", position: "center" },
+        { id: "schedule", version: "2027.1.0", position: "center", route: "/schedule" },
+    ],
+};
+
 let themeTourSteps: TourStep[] = [THEME_TOUR_STEP];
 
 class ThemeNavigationTour implements NavigationTour {
@@ -81,9 +92,11 @@ describe("TourService", () => {
     let currentEdge: { id: string } | null;
     let navigationTourConfig: NavigationTourConfig;
     let deviceService: jasmine.SpyObj<DeviceDetectorService>;
+    let currentNode: NavigationTree | null;
     let navigationPosition: ReturnType<typeof signal<"left" | "bottom" | "disabled" | null>>;
 
     const originalBackend = environment.backend;
+    const originalPageGuideAutoStart = environment.PAGE_GUIDE_AUTO_START;
 
     beforeEach(() => {
         // The service reads the shared environment object directly; the test environment connects to an edge
@@ -98,6 +111,7 @@ describe("TourService", () => {
                 finalUrl: urlSerializer.parse(currentUrl()),
             })) as unknown as Router["lastSuccessfulNavigation"],
         });
+        Object.defineProperty(router, "url", { get: () => currentUrl() });
         router.parseUrl.and.callFake((url) => urlSerializer.parse(url));
         router.navigateByUrl.and.returnValue(Promise.resolve(true));
         userService = jasmine.createSpyObj<UserService>("UserService", ["updateUserSettingsWithProperty"], {
@@ -107,6 +121,7 @@ describe("TourService", () => {
             userService.currentUser.set(createUser({ ...userService.currentUser()?.settings, [key]: value }));
         });
         currentEdge = null;
+        currentNode = null;
         themeTourSteps = [THEME_TOUR_STEP];
         navigationTourConfig = {
             avatar: null,
@@ -120,7 +135,10 @@ describe("TourService", () => {
                 { provide: Service, useValue: { currentEdge: () => currentEdge } },
                 { provide: UserService, useValue: userService },
                 { provide: DeviceDetectorService, useValue: deviceService },
-                { provide: NavigationService, useValue: { position: navigationPosition } },
+                {
+                    provide: NavigationService,
+                    useValue: { position: navigationPosition, currentNode: () => currentNode },
+                },
                 { provide: NAVIGATION_TOUR, useFactory: () => navigationTourConfig },
             ],
         });
@@ -129,6 +147,7 @@ describe("TourService", () => {
 
     afterEach(() => {
         setBackend(originalBackend);
+        Object.assign(environment, { PAGE_GUIDE_AUTO_START: originalPageGuideAutoStart });
     });
 
     function setBackend(backend: DefaultTypes.Backend): void {
@@ -655,5 +674,112 @@ describe("TourService", () => {
 
         expect(service.activeStep()).toBe(secondStep);
         expect(service.stepNumber()).toBe(2);
+    });
+
+    describe("page guides", () => {
+        // Controllers are also reachable below their parents, e.g. in the favorites
+        const pageUrl = "/device/edge0/favorites/common/consumption/evse/ctrlEvseSingle0";
+        const scheduleUrl = "/device/edge0/live/common/consumption/evse/ctrlEvseSingle0/schedule";
+
+        beforeEach(() => {
+            Object.assign(environment, { PAGE_GUIDE_AUTO_START: true });
+            currentEdge = { id: "edge0" };
+            currentUrl.set(pageUrl);
+            currentNode = NavigationTree.dummy();
+            const schedule = NavigationTree.dummy();
+            schedule.routerLink = { baseString: scheduleUrl };
+            currentNode.children = [schedule];
+            router.navigateByUrl.and.callFake(async (url) => {
+                currentUrl.set(url.toString());
+                return true;
+            });
+        });
+
+        it("starts automatically on the first visit and leads through the sub pages back to the page", async () => {
+            service.startPageGuideIfNeeded(PAGE_GUIDE);
+            await flushMicrotasks();
+            expect(service.activeStep()?.id).toBe("status");
+            expect(router.navigateByUrl).not.toHaveBeenCalled();
+
+            service.next();
+            await flushMicrotasks();
+            expect(service.activeStep()?.id).toBe("schedule");
+            expect(currentUrl()).toBe(scheduleUrl);
+
+            service.next();
+            await flushMicrotasks();
+            expect(service.isActive()).toBe(false);
+            expect(currentUrl()).toBe(pageUrl);
+        });
+
+        it("stores its state separately from the navigation tour and from other guides", async () => {
+            const other: TutorialState = { state: "completed", uiVersion: "2027.1.0" };
+            userService.currentUser.set(createUser({ [UserSettings.PAGE_GUIDE_STATES]: { braiins: other } }));
+
+            service.startPageGuide(PAGE_GUIDE);
+            service.cancel();
+
+            expect(userService.updateUserSettingsWithProperty).toHaveBeenCalledOnceWith(
+                UserSettings.PAGE_GUIDE_STATES,
+                { braiins: other, evse: { state: "skipped", uiVersion } },
+            );
+
+            // The navigation tour is still offered
+            service.startNavigationTourIfNeeded();
+            await flushMicrotasks();
+            expect(service.isActive()).toBe(true);
+        });
+
+        it("does not start automatically again once it was seen", () => {
+            const seen: TutorialState = { state: "completed", uiVersion: "2027.1.0" };
+            userService.currentUser.set(createUser({ [UserSettings.PAGE_GUIDE_STATES]: { evse: seen } }));
+
+            service.startPageGuideIfNeeded(PAGE_GUIDE);
+            expect(service.isActive()).toBe(false);
+
+            service.startPageGuideIfNeeded({ ...PAGE_GUIDE, id: "braiins" });
+            expect(service.isActive()).toBe(true);
+        });
+
+        it("does not start automatically after the user has left the page", () => {
+            currentUrl.set("/device/edge0/live");
+            service.startPageGuideIfNeeded(PAGE_GUIDE);
+
+            expect(service.isActive()).toBe(false);
+        });
+
+        it("starts only on request if the theme does not want the automatic start", () => {
+            Object.assign(environment, { PAGE_GUIDE_AUTO_START: false });
+            service.startPageGuideIfNeeded(PAGE_GUIDE);
+            expect(service.isActive()).toBe(false);
+
+            service.startPageGuide(PAGE_GUIDE);
+            expect(service.isActive()).toBe(true);
+        });
+
+        it("starts only on request on a local edge and stores nothing there", () => {
+            setBackend("OpenEMS Edge");
+            service.startPageGuideIfNeeded(PAGE_GUIDE);
+            expect(service.isActive()).toBe(false);
+
+            service.startPageGuide(PAGE_GUIDE);
+            expect(service.isActive()).toBe(true);
+            service.cancel();
+            expect(userService.updateUserSettingsWithProperty).not.toHaveBeenCalled();
+        });
+
+        it("leaves out steps of sub pages the navigation does not offer", () => {
+            currentNode = NavigationTree.dummy();
+            service.startPageGuide(PAGE_GUIDE);
+
+            expect(service.stepCount()).toBe(1);
+        });
+
+        it("is not available without the new navigation", () => {
+            navigationPosition.set("disabled");
+            service.startPageGuide(PAGE_GUIDE);
+
+            expect(service.isActive()).toBe(false);
+        });
     });
 });

@@ -15,6 +15,8 @@ import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, ChartConstants, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
+import { PageGuide } from "src/app/shared/tour/page-guide";
+import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
 import { EvseScheduleModeChartComponent } from "./forecast/chart/evse-schedule-mode-chart";
@@ -90,6 +92,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         return {
             title: component.alias,
             lines: this.getLines(component, edge, schedule),
+            guide: this.getGuide(component),
             component,
             edge,
         };
@@ -153,6 +156,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
             {
                 type: "component-line",
                 component: EvseStatusHeaderComponent,
+                tourId: TutorialTargetId.EVSE_STATUS,
                 inputs: { status: this.status.asReadonly() },
             },
         ];
@@ -177,25 +181,37 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                 cssClass: "ion-padding-top",
             });
         }
-        lines.push(
-            hasSchedule
-                ? {
-                      type: "component-line",
-                      component: ManagedConsumptionChartComponent,
-                      inputs: {
-                          edge,
-                          refresh: false,
-                          data: schedule,
-                          componentId: component.id,
-                          color: ChartConstants.Colors.YELLOW,
-                      },
-                  }
-                : {
-                      // Without energy scheduler data, keep the previous chart
-                      type: "component-line",
-                      component: SchedulePowerChartComponent,
-                      inputs: { edge, refresh: true, component, showOnlyChargePower: true },
+        const powerChart: OeFormlyField = hasSchedule
+            ? {
+                  type: "component-line",
+                  component: ManagedConsumptionChartComponent,
+                  inputs: {
+                      edge,
+                      refresh: false,
+                      data: schedule,
+                      componentId: component.id,
+                      color: ChartConstants.Colors.YELLOW,
                   },
+              }
+            : {
+                  // Without energy scheduler data, keep the previous chart
+                  type: "component-line",
+                  component: SchedulePowerChartComponent,
+                  inputs: { edge, refresh: true, component, showOnlyChargePower: true },
+              };
+        const modeChart: OeFormlyField = schedule.hasModeForEsh(component.id)
+            ? {
+                  type: "component-line",
+                  component: EvseScheduleModeChartComponent,
+                  inputs: { edge, refresh: false, data: schedule, componentId: component.id },
+              }
+            : {
+                  type: "component-line",
+                  component: ScheduleChartComponent,
+                  inputs: { edge, refresh: true, component },
+              };
+        lines.push(
+            { ...powerChart, tourId: TutorialTargetId.EVSE_POWER },
             {
                 type: "channel-line",
                 name: this.translate.instant("GENERAL.MODE"),
@@ -207,17 +223,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                 style: EvseSingleHomeComponent.LARGE,
                 cssClass: "ion-padding-top",
             },
-            schedule.hasModeForEsh(component.id)
-                ? {
-                      type: "component-line",
-                      component: EvseScheduleModeChartComponent,
-                      inputs: { edge, refresh: false, data: schedule, componentId: component.id },
-                  }
-                : {
-                      type: "component-line",
-                      component: ScheduleChartComponent,
-                      inputs: { edge, refresh: true, component },
-                  },
+            { ...modeChart, tourId: TutorialTargetId.EVSE_MODE },
             {
                 type: "component-line",
                 component: OneTasksComponent,
@@ -225,6 +231,61 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
             },
         );
         return lines;
+    }
+
+    /** Explains this page and the sub pages that change how the vehicle is charged */
+    private getGuide(component: EdgeConfig.Component): PageGuide {
+        return {
+            id: "evse",
+            path: "/evse/" + component.id,
+            steps: [
+                {
+                    id: "status",
+                    version: "2027.1.0",
+                    title: this.translate.instant("GENERAL.STATUS"),
+                    text: this.translate.instant("EVSE_SINGLE.GUIDE.STATUS"),
+                    targets: [{ id: TutorialTargetId.EVSE_STATUS }],
+                },
+                {
+                    id: "power",
+                    version: "2027.1.0",
+                    title: this.translate.instant("GENERAL.POWER"),
+                    text: this.translate.instant("EVSE_SINGLE.GUIDE.POWER"),
+                    targets: [{ id: TutorialTargetId.EVSE_POWER }],
+                },
+                {
+                    id: "mode",
+                    version: "2027.1.0",
+                    title: this.translate.instant("GENERAL.MODE"),
+                    text: this.translate.instant("EVSE_SINGLE.GUIDE.MODE"),
+                    targets: [{ id: TutorialTargetId.EVSE_MODE }],
+                },
+                {
+                    id: "base-mode",
+                    version: "2027.1.0",
+                    title: this.translate.instant("EDGE.INDEX.WIDGETS.EVSE.CHARGE_MODE"),
+                    text: this.translate.instant("EVSE_SINGLE.GUIDE.BASE_MODE"),
+                    targets: [{ id: TutorialTargetId.EVSE_BASE_MODE }],
+                    route: "/charge-mode",
+                },
+                {
+                    id: "schedule",
+                    version: "2027.1.0",
+                    title: this.translate.instant("EDGE.INDEX.WIDGETS.EVSE.SCHEDULE.SCHEDULE"),
+                    text: this.translate.instant("EVSE_SINGLE.GUIDE.SCHEDULE"),
+                    targets: [{ id: TutorialTargetId.CONSUMER_SCHEDULE }],
+                    route: "/schedule",
+                },
+                {
+                    id: "energy-limit",
+                    version: "2027.1.0",
+                    title: this.translate.instant("GENERAL.ENERGY_LIMIT"),
+                    text: this.translate.instant("EVSE_SINGLE.GUIDE.ENERGY_LIMIT"),
+                    targets: [{ id: TutorialTargetId.EVSE_ENERGY_LIMIT }],
+                    route: "/energy-limit",
+                },
+            ],
+        };
     }
 
     private getChargePoint(component: EdgeConfig.Component): EvseChargepoint | null {

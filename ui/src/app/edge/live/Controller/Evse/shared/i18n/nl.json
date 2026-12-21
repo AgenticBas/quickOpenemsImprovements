@@ -1,5 +1,13 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "De basismodus geldt altijd wanneer er geen tijdschema actief is.",
+            "ENERGY_LIMIT": "Zodra de ingestelde hoeveelheid energie is bereikt, stopt het laden. Bij 0 kWh is er geen limiet.",
+            "MODE": "De tijdlijn laat zien welke modus wanneer geldt.",
+            "POWER": "De curve toont het laadvermogen van de afgelopen uren en de prognose voor de komende uren.",
+            "SCHEDULE": "Een tijdschema heeft gedurende de gekozen tijd voorrang op de basismodus, bijvoorbeeld voor snelladen in de nacht.",
+            "STATUS": "Hier ziet u wat het laadpunt nu doet. Is er een toelichting, dan staat die er direct onder."
+        },
         "HOME": {
             "ACTUAL_MODE": {
                 "LABEL": "Actuele modus"

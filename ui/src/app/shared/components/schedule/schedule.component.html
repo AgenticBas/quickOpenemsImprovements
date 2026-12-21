@@ -1,7 +1,7 @@
 @if (isInitialized) {
   <oe-navigation-view [forceFavorite]="true" [title]="Schedule" [component]="component" [formGroup]="formGroup">
     <ngx-spinner [name]="spinnerId"></ngx-spinner>
-    <ion-grid>
+    <ion-grid [attr.data-tutorial-id]="tutorialTargetId.CONSUMER_SCHEDULE">
       <ion-row>
         @for (task of schedule(); track task.uid; let last = $last) {
           <ion-col size-sm="12" size-md="12" size-lg="4">

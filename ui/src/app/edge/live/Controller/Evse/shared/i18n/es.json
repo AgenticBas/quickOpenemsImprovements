@@ -1,5 +1,13 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "El modo básico se aplica siempre que no haya ninguna programación activa.",
+            "ENERGY_LIMIT": "La carga termina cuando se alcanza la cantidad de energía ajustada. Con 0 kWh no hay límite.",
+            "MODE": "La línea de tiempo muestra qué modo se aplica en cada momento.",
+            "POWER": "La curva muestra la potencia de carga de las últimas horas y la previsión para las próximas.",
+            "SCHEDULE": "Una programación tiene prioridad sobre el modo básico durante el tiempo elegido, por ejemplo para la carga rápida por la noche.",
+            "STATUS": "Aquí se muestra lo que hace el punto de carga en este momento. Si hay alguna indicación al respecto, aparece justo debajo."
+        },
         "HOME": {
             "ACTUAL_MODE": {
                 "LABEL": "Modo actual"

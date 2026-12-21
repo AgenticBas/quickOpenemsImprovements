@@ -1,5 +1,13 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Základní režim platí vždy, když není aktivní žádný časový plán.",
+            "ENERGY_LIMIT": "Po dosažení nastaveného množství energie nabíjení skončí. Při 0 kWh není žádný limit.",
+            "MODE": "Časová osa ukazuje, který režim kdy platí.",
+            "POWER": "Křivka ukazuje nabíjecí výkon za poslední hodiny a prognózu na další hodiny.",
+            "SCHEDULE": "Časový plán má po zvolenou dobu přednost před základním režimem, například pro rychlé nabíjení v noci.",
+            "STATUS": "Zde vidíte, co nabíjecí stanice právě dělá. Případné upozornění je uvedeno hned pod tím."
+        },
         "HOME": {
             "ACTUAL_MODE": {
                 "LABEL": "Aktivní režim"

@@ -1,5 +1,11 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Le mode de base s’applique toujours lorsqu’aucun planning n’est actif.",
+            "MODE": "La chronologie montre quand le mineur est allumé ou éteint.",
+            "POWER": "La courbe montre la puissance du mineur des dernières heures et la prévision pour les prochaines.",
+            "SCHEDULE": "Un planning est prioritaire sur le mode de base pendant la durée choisie."
+        },
         "MODE": {
             "ACTIVE_MODE": "Mode",
             "LABEL": "Mode de base",

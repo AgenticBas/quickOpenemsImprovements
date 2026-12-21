@@ -16,5 +16,6 @@ export const theme: Omit<Environment, "url" | "backend" | "production" | "debugM
     CLEANED_FACTORIES: (config: EdgeConfig): EdgeConfig["factories"] => config.factories,
     CLEANED_UPDATEABLES: (updateables: UpdateableState[]): UpdateableState[] => updateables,
     ENVIRONMENT_PROVIDERS: [],
+    PAGE_GUIDE_AUTO_START: false,
     ...OemMeta,
 };
