@@ -11,6 +11,39 @@ mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: "de-DE" });
 
+// Channel values that replace the simulator values in every message from the Edge, e.g.
+// { "ctrlEvseSingle0/StateMachine": 50 }. Used to show states the simulator does not reach.
+let overrides = {};
+function applyOverrides(value) {
+	if (value === null || typeof value !== "object") {
+		return;
+	}
+	for (const [key, child] of Object.entries(value)) {
+		if (key in overrides) {
+			value[key] = overrides[key];
+		} else {
+			applyOverrides(child);
+		}
+	}
+}
+await page.routeWebSocket(/openems-edge/, (ws) => {
+	const server = ws.connectToServer();
+	ws.onMessage((message) => server.send(message));
+	server.onMessage((message) => {
+		if (Object.keys(overrides).length === 0 || typeof message !== "string") {
+			ws.send(message);
+			return;
+		}
+		try {
+			const json = JSON.parse(message);
+			applyOverrides(json);
+			ws.send(JSON.stringify(json));
+		} catch {
+			ws.send(message);
+		}
+	});
+});
+
 async function shot(name) {
 	await page.waitForLoadState("networkidle").catch(() => { });
 	await page.waitForTimeout(3000);
@@ -33,5 +66,34 @@ for (const [i, name] of names.entries()) {
 	await page.locator(`text="${name}" >> visible=true`).first().click();
 	await shot(`0${i + 2}-${name.toLowerCase().replace(/\s+/g, "-")}`);
 }
+
+// Use cases of "Wallbox Carport" (base mode FORCE) the simulator does not reach by itself
+const ctrl = "ctrlEvseSingle0";
+const cp = "evseChargePoint0";
+const phases = (l1, l2, l3) => ({ [`${cp}/CurrentL1`]: l1, [`${cp}/CurrentL2`]: l2, [`${cp}/CurrentL3`]: l3 });
+const scenarios = [
+	["04-nicht-gesteckt", { [`${ctrl}/StateMachine`]: 10, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
+	["05-gesteckt", { [`${ctrl}/StateMachine`]: 20, [`${cp}/ActivePower`]: 0, [`${ctrl}/SessionEnergy`]: 0, ...phases(0, 0, 0) }],
+	["06-laedt-1-phasig", { [`${ctrl}/StateMachine`]: 50, [`${cp}/ActivePower`]: 3680, ...phases(16000, 0, 0) }],
+	["07-pausiert-ueberschuss", { [`${ctrl}/StateMachine`]: 40, [`${ctrl}/_PropertyMode`]: "SURPLUS", [`${ctrl}/ActualMode`]: 2, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
+	["08-phasenwechsel-3-phasig", { [`${ctrl}/StateMachine`]: 91, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
+	["09-zeitplan-uebersteuert", { [`${ctrl}/StateMachine`]: 50, [`${ctrl}/ActualMode`]: 2, [`${cp}/ActivePower`]: 7400, ...phases(10700, 10700, 10700) }],
+	["10-fertig", { [`${ctrl}/StateMachine`]: 60, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
+];
+await page.goto(liveUrl);
+await page.locator(`text="Wallbox Carport" >> visible=true`).first().click();
+await page.waitForLoadState("networkidle").catch(() => { });
+const carportUrl = page.url();
+for (const [name, values] of scenarios) {
+	overrides = values;
+	await page.goto(carportUrl);
+	await shot(name);
+}
+
+// Smartphone, charging
+overrides = scenarios[5][1];
+await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(carportUrl);
+await shot("11-smartphone-laedt");
 
 await browser.close();
