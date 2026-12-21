@@ -84,9 +84,18 @@ await page.goto(liveUrl);
 await page.locator(`text="Wallbox Carport" >> visible=true`).first().click();
 await page.waitForLoadState("networkidle").catch(() => { });
 const carportUrl = page.url();
+async function openCarport() {
+	await page.goto(carportUrl);
+	await page.waitForLoadState("networkidle").catch(() => { });
+	if (page.url() !== carportUrl) {
+		// Reload sometimes ends on the live view: open the page via the navigation instead
+		await page.goto(liveUrl);
+		await page.locator(`text="Wallbox Carport" >> visible=true`).first().click();
+	}
+}
 for (const [name, values] of scenarios) {
 	overrides = values;
-	await page.goto(carportUrl);
+	await openCarport();
 	await shot(name);
 }
 
