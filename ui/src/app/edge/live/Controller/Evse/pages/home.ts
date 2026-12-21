@@ -4,6 +4,7 @@ import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
+import { ManagedConsumptionChartComponent } from "src/app/shared/components/chart/schedule-chart/managed-consumption-chart";
 import { TimeLineChartComponent } from "src/app/shared/components/chart/timeline-chart/timeline-chart";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
@@ -13,11 +14,10 @@ import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { UserService } from "src/app/shared/service/user.service";
-import { ChannelAddress, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
+import { ChannelAddress, ChartConstants, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
 import { EvseScheduleModeChartComponent } from "./forecast/chart/evse-schedule-mode-chart";
-import { EvseManagedConsumptionChartComponent } from "./forecast/chart/managed-consumption.chart";
 import { SchedulePowerChartComponent } from "./forecast/chart/power.chart";
 import { ScheduleChartComponent } from "./forecast/chart/schedule.chart";
 import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
@@ -51,6 +51,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         hint: null,
         img: null,
     });
+    private readonly convertToStateLabel = ControllerEvseSingleShared.CONVERT_TO_STATE_MACHINE_LABEL(this.translate);
     private component: EdgeConfig.Component | null = null;
     private chargePoint: EvseChargepoint | null = null;
 
@@ -78,17 +79,14 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         const config = this.getConfig();
         const component = this.getComponent();
         this.component = component;
-        this.chargePoint = EvseChargepoint.getEvseChargepoint(
-            config.getComponentFromOtherComponentsProperty(component.id, "chargePoint.id"),
-        );
+        this.chargePoint = this.getChargePoint(component);
         this.status.update((status) => ({ ...status, img: this.getImage(false, 0, status.color) }));
 
-        const energyScheduler = new EnergyScheduler(config, edge);
-        await energyScheduler.updateSchedule(edge, this.service.websocket, this.injector);
+        const schedule = await this.loadSchedule(edge, config);
 
         return {
             title: component.alias,
-            lines: this.getLines(component, edge, energyScheduler.schedule),
+            lines: this.getLines(component, edge, schedule),
             component,
             edge,
         };
@@ -96,11 +94,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
 
     protected override async getChannelAddresses(): Promise<ChannelAddress[]> {
         const component = this.component ?? this.getComponent();
-        const chargePoint =
-            this.chargePoint ??
-            EvseChargepoint.getEvseChargepoint(
-                this.getConfig().getComponentFromOtherComponentsProperty(component.id, "chargePoint.id"),
-            );
+        const chargePoint = this.chargePoint ?? this.getChargePoint(component);
         const channelAddresses: ChannelAddress[] = [
             new ChannelAddress(component.id, "StateMachine"),
             new ChannelAddress(component.id, "SessionEnergy"),
@@ -132,7 +126,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         ).length as 0 | 1 | 2 | 3;
 
         this.status.set({
-            label: ControllerEvseSingleShared.CONVERT_TO_STATE_MACHINE_LABEL(this.translate)(state),
+            label: this.convertToStateLabel(state),
             color: color,
             context: this.getContext(isConnected, activePhases, values[component.id + "/SessionEnergy"] ?? null),
             hint: ControllerEvseSingleShared.getHint(
@@ -182,8 +176,14 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
             hasSchedule
                 ? {
                       type: "component-line",
-                      component: EvseManagedConsumptionChartComponent,
-                      inputs: { edge, refresh: false, data: schedule, componentId: component.id },
+                      component: ManagedConsumptionChartComponent,
+                      inputs: {
+                          edge,
+                          refresh: false,
+                          data: schedule,
+                          componentId: component.id,
+                          color: ChartConstants.Colors.YELLOW,
+                      },
                   }
                 : {
                       // Without energy scheduler data, keep the previous chart
@@ -217,6 +217,21 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
             },
         );
         return lines;
+    }
+
+    private getChargePoint(component: EdgeConfig.Component): EvseChargepoint | null {
+        return EvseChargepoint.getEvseChargepoint(
+            this.getConfig().getComponentFromOtherComponentsProperty(component.id, "chargePoint.id"),
+        );
+    }
+
+    /** Loads the 4 h history and 20 h forecast; an unavailable schedule only hides the related charts */
+    private async loadSchedule(edge: Edge, config: EdgeConfig): Promise<GetSchedule.Response> {
+        const energyScheduler = new EnergyScheduler(config, edge);
+        return energyScheduler
+            .updateSchedule(edge, this.service.websocket, this.injector)
+            .then(() => energyScheduler.schedule)
+            .catch(() => GetSchedule.Response.empty);
     }
 
     private getContext(isConnected: boolean, activePhases: 0 | 1 | 2 | 3, sessionEnergy: number | null): string | null {

@@ -15,7 +15,7 @@ import { environment } from "src/environments";
  */
 export abstract class EvseChargepoint {
     public icon: PartialedIcon = { color: "normal", name: "oe-evcs" };
-    public deviceType: "wallbox" | "charging-station" = "wallbox";
+    public readonly deviceType: "wallbox" | "charging-station" = "wallbox";
     public abstract img: OeImageComponent["img"];
 
     constructor(public readonly component: EdgeConfig.Component) {}
@@ -156,7 +156,7 @@ export class Alpitronic extends EvseChargepoint {
     public img = {
         url: environment.images.EVSE.ALPITRONIC,
     };
-    public override deviceType: EvseChargepoint["deviceType"] = "charging-station";
+    public override readonly deviceType: EvseChargepoint["deviceType"] = "charging-station";
     public override hasPhaseSwitchingAbility(): boolean {
         return false;
     }

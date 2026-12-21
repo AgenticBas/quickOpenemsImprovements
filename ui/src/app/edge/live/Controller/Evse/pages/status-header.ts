@@ -27,27 +27,27 @@ export type EvseStatusView = {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [IonicModule, OeImageComponent],
     template: `
-        @let s = status()();
+        @let view = status()();
         <ion-grid class="ion-no-padding">
             <ion-row class="ion-align-items-center ion-padding-vertical">
-                @if (s.img !== null) {
+                @if (view.img !== null) {
                     <ion-col size="4" size-md="2" class="ion-text-center">
-                        <oe-img [img]="s.img"></oe-img>
+                        <oe-img [img]="view.img"></oe-img>
                     </ion-col>
                 }
-                <ion-col [class.ion-padding-start]="s.img !== null">
-                    <ion-text [color]="s.color">
-                        <h2 class="ion-no-margin">{{ s.label }}</h2>
+                <ion-col [class.ion-padding-start]="view.img !== null">
+                    <ion-text [color]="view.color">
+                        <h2 class="ion-no-margin">{{ view.label }}</h2>
                     </ion-text>
-                    @if (s.context !== null) {
+                    @if (view.context !== null) {
                         <ion-text color="medium">
-                            <p class="ion-no-margin ion-padding-top">{{ s.context }}</p>
+                            <p class="ion-no-margin ion-padding-top">{{ view.context }}</p>
                         </ion-text>
                     }
                 </ion-col>
             </ion-row>
         </ion-grid>
-        @if (s.hint !== null) {
+        @if (view.hint !== null) {
             <ion-item lines="none">
                 @if (assistant !== null) {
                     <ion-icon slot="start" [src]="assistant.ICON" color="primary"></ion-icon>
@@ -60,7 +60,7 @@ export type EvseStatusView = {
                             <h3>{{ assistant.NAME }}</h3>
                         </ion-text>
                     }
-                    <p>{{ s.hint }}</p>
+                    <p>{{ view.hint }}</p>
                 </ion-label>
             </ion-item>
         }
