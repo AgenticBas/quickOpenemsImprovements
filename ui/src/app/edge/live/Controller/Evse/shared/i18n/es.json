@@ -5,6 +5,10 @@
                 "LABEL": "Modo actual"
             },
             "ENERGY_SINCE_START": "Energía desde el último inicio de carga",
+            "HINT": {
+                "PAUSED_SURPLUS": "La carga se pausa mientras el excedente fotovoltaico esté por debajo de la potencia mínima de carga. Se reanuda automáticamente.",
+                "SCHEDULE_OVERRIDE": "Un horario sustituye actualmente el modo de carga {{mode}}."
+            },
             "POWER": "Potencia",
             "STATE_MACHINE": {
                 "CHARGING": "Cargando",

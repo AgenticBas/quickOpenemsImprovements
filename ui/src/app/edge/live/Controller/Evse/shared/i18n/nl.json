@@ -5,6 +5,10 @@
                 "LABEL": "Actuele modus"
             },
             "ENERGY_SINCE_START": "Energie sinds de laatste laadstart",
+            "HINT": {
+                "PAUSED_SURPLUS": "Het laden wordt onderbroken zolang het PV-overschot onder het minimale laadvermogen ligt. Het hervat automatisch.",
+                "SCHEDULE_OVERRIDE": "Een schema vervangt momenteel de laadmodus {{mode}}."
+            },
             "POWER": "Vermogen",
             "STATE_MACHINE": {
                 "CHARGING": "Aan het laden",

@@ -5,6 +5,10 @@
                 "LABEL": "Actual Mode"
             },
             "ENERGY_SINCE_START": "Energy since the last charge start",
+            "HINT": {
+                "PAUSED_SURPLUS": "Charging is paused while the PV surplus is below the minimum charging power. It resumes automatically.",
+                "SCHEDULE_OVERRIDE": "A schedule currently overrides the charge mode {{mode}}."
+            },
             "POWER": "Power",
             "STATE_MACHINE": {
                 "CHARGING": "Charging",

@@ -269,6 +269,35 @@ export namespace ControllerEvseSingleShared {
         };
     };
 
+    /**
+     * Gets a hint that explains why the charge point behaves as it does, if the state alone does not tell.
+     *
+     * @param translate The translate service
+     * @param state The current {@link StateMachine} state
+     * @param actualMode The currently applied mode, 0 to 3
+     * @param baseMode The configured base mode
+     * @returns The translated hint, null if no hint is needed
+     */
+    export function getHint(
+        translate: TranslateService,
+        state: number | null,
+        actualMode: number | null,
+        baseMode: Mode | null,
+    ): string | null {
+        if (state === StateMachine.CHARGE_PAUSED && baseMode === Mode.SURPLUS) {
+            return translate.instant("EVSE_SINGLE.HOME.HINT.PAUSED_SURPLUS");
+        }
+        const isCharging: boolean = state === StateMachine.CHARGING || state === StateMachine.CHARGE_RESUMING;
+        const baseModeIndex: number =
+            baseMode === null ? -1 : [Mode.ZERO, Mode.MINIMUM, Mode.SURPLUS, Mode.FORCE].indexOf(baseMode);
+        if (isCharging && actualMode !== null && baseModeIndex !== -1 && actualMode !== baseModeIndex) {
+            return translate.instant("EVSE_SINGLE.HOME.HINT.SCHEDULE_OVERRIDE", {
+                mode: CONVERT_TO_MODE_LABEL(translate)(baseMode),
+            });
+        }
+        return null;
+    }
+
     export enum StateMachine {
         UNDEFINED = -1,
         EV_NOT_CONNECTED = 10,

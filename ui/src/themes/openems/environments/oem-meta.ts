@@ -69,6 +69,7 @@ export const OemMeta: BaseMeta = {
         ENERGY_JOURNEY: calendarOutline,
         ENERGY_JOURNEY_FILLED: calendar,
         WRAP_UP: null,
+        ASSISTANT: null,
     },
     images: {
         EVSE: {

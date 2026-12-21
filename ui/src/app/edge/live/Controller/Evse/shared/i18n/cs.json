@@ -5,6 +5,10 @@
                 "LABEL": "Aktivní režim"
             },
             "ENERGY_SINCE_START": "Energie od začátku nabíjení",
+            "HINT": {
+                "PAUSED_SURPLUS": "Nabíjení je pozastaveno, dokud je přebytek z FV pod minimálním nabíjecím výkonem. Obnoví se automaticky.",
+                "SCHEDULE_OVERRIDE": "Časový plán právě nahrazuje režim nabíjení {{mode}}."
+            },
             "POWER": "Výkon",
             "STATE_MACHINE": {
                 "CHARGING": "Nabíjí se",

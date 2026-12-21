@@ -5,6 +5,10 @@
                 "LABEL": "現在のモード"
             },
             "ENERGY_SINCE_START": "最後の充電開始からのエネルギー",
+            "HINT": {
+                "PAUSED_SURPLUS": "太陽光の余剰電力が最小充電電力を下回っている間、充電は一時停止します。自動的に再開します。",
+                "SCHEDULE_OVERRIDE": "現在、スケジュールが充電モード{{mode}}より優先されています。"
+            },
             "POWER": "電力",
             "STATE_MACHINE": {
                 "CHARGING": "充電中",

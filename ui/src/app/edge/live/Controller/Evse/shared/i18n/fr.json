@@ -5,6 +5,10 @@
                 "LABEL": "Mode actuel"
             },
             "ENERGY_SINCE_START": "Énergie depuis le dernier début de charge",
+            "HINT": {
+                "PAUSED_SURPLUS": "La charge est suspendue tant que le surplus photovoltaïque est inférieur à la puissance de charge minimale. Elle reprend automatiquement.",
+                "SCHEDULE_OVERRIDE": "Un planning remplace actuellement le mode de charge {{mode}}."
+            },
             "POWER": "Puissance",
             "STATE_MACHINE": {
                 "CHARGING": "En charge",

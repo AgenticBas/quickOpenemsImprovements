@@ -8,6 +8,7 @@ import { OeImageComponent } from "src/app/shared/components/oe-img/oe-img";
 import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, CurrentData, EdgeConfig } from "src/app/shared/shared";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
+import { environment } from "src/environments";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
 import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
@@ -42,6 +43,8 @@ export class ModalComponent extends AbstractModal {
     protected stateColor: string = "medium";
     /** Context line below the state, e.g. "3 Phasen · 156 Wh" */
     protected contextLine: string | null = null;
+    protected hint: string | null = null;
+    protected readonly assistant = environment.icons.ASSISTANT;
     protected readonly HEADER_STYLE = { name: { fontSize: "large" }, value: { fontSize: "large" } };
     /** Schedule for the shared mode timeline; null shows the legacy schedule chart instead */
     protected modeSchedule: GetSchedule.Response | null = null;
@@ -122,6 +125,8 @@ export class ModalComponent extends AbstractModal {
         const channelAddresses: ChannelAddress[] = [
             new ChannelAddress(this.component.id, "StateMachine"),
             new ChannelAddress(this.component.id, "SessionEnergy"),
+            new ChannelAddress(this.component.id, "ActualMode"),
+            new ChannelAddress(this.component.id, "_PropertyMode"),
         ];
         const chargePoint: EdgeConfig.Component | null = this.config.getComponentFromOtherComponentsProperty(
             this.component.id,
@@ -144,6 +149,12 @@ export class ModalComponent extends AbstractModal {
         const state: number | null = currentData.allComponents[this.component.id + "/StateMachine"] ?? null;
         this.stateLabel = this.CONVERT_TO_STATE_MACHINE_LABEL(state);
         this.stateColor = ModalComponent.getStateColor(state);
+        this.hint = ControllerEvseSingleShared.getHint(
+            this.translate,
+            state,
+            currentData.allComponents[this.component.id + "/ActualMode"] ?? null,
+            currentData.allComponents[this.component.id + "/_PropertyMode"] ?? null,
+        );
 
         const chargePoint: EvseChargepoint | null = this.evseChargepoint;
         if (chargePoint == null) {

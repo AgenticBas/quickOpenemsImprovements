@@ -17,6 +17,23 @@
         </ion-col>
       </ion-row>
     </ion-grid>
+    @if (hint !== null) {
+      <ion-item lines="none" class="ion-margin-horizontal">
+        @if (assistant !== null) {
+          <ion-icon slot="start" [src]="assistant.ICON" color="primary"></ion-icon>
+        } @else {
+          <ion-icon slot="start" name="information-circle-outline" color="medium"></ion-icon>
+        }
+        <ion-label class="ion-text-wrap">
+          @if (assistant !== null) {
+            <ion-text color="primary">
+              <h3>{{ assistant.NAME }}</h3>
+            </ion-text>
+          }
+          <p>{{ hint }}</p>
+        </ion-label>
+      </ion-item>
+    }
     @if (chargePointComponent !== null) {
       <div class="ion-padding-horizontal">
         <oe-modal-line [name]="'EVSE_SINGLE.HOME.POWER' | translate" [converter]="Converter.POWER_IN_WATT" [channelAddress]="chargePointComponent.id + '/ActivePower'" [lineStyle]="HEADER_STYLE"> </oe-modal-line>

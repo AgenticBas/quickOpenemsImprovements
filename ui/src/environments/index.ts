@@ -92,6 +92,8 @@ export interface Environment {
         readonly ENERGY_JOURNEY_FILLED: string | null;
         readonly BATTERY_EXTENSION: string | null;
         readonly WRAP_UP: string | null;
+        /** Theme specific assistant shown with hints, e.g. its name and icon; null shows a neutral info icon */
+        readonly ASSISTANT: { readonly NAME: string; readonly ICON: string } | null;
     };
     readonly images: {
         readonly EVSE: {

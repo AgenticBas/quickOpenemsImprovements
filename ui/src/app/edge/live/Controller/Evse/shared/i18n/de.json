@@ -5,6 +5,10 @@
                 "LABEL": "Aktiver Modus"
             },
             "ENERGY_SINCE_START": "Energie seit Ladebeginn",
+            "HINT": {
+                "PAUSED_SURPLUS": "Die Ladung wird ausgesetzt, solange der PV-Überschuss unter der Mindestladeleistung liegt. Sie startet automatisch wieder.",
+                "SCHEDULE_OVERRIDE": "Ein Zeitplan ersetzt gerade den Lademodus {{mode}}."
+            },
             "POWER": "Leistung",
             "STATE_MACHINE": {
                 "CHARGING": "Lädt",

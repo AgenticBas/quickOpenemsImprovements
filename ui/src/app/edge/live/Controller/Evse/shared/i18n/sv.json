@@ -5,6 +5,10 @@
                 "LABEL": "Faktiskt läge"
             },
             "ENERGY_SINCE_START": "Energi sedan senaste laddningsstart",
+            "HINT": {
+                "PAUSED_SURPLUS": "Laddningen pausas så länge solcellsöverskottet ligger under den minsta laddeffekten. Den återupptas automatiskt.",
+                "SCHEDULE_OVERRIDE": "Ett schema ersätter just nu laddläget {{mode}}."
+            },
             "POWER": "Effekt",
             "STATE_MACHINE": {
                 "CHARGING": "Laddar",

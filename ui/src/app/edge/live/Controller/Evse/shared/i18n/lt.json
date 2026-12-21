@@ -5,6 +5,10 @@
                 "LABEL": "Dabartinis režimas"
             },
             "ENERGY_SINCE_START": "Energija nuo paskutinio įkrovimo pradžios",
+            "HINT": {
+                "PAUSED_SURPLUS": "Įkrovimas pristabdomas, kol saulės elektrinės perteklius mažesnis už minimalią įkrovimo galią. Jis atsinaujins automatiškai.",
+                "SCHEDULE_OVERRIDE": "Šiuo metu tvarkaraštis pakeičia įkrovimo režimą {{mode}}."
+            },
             "POWER": "Galia",
             "STATE_MACHINE": {
                 "CHARGING": "Įkrovimas",
