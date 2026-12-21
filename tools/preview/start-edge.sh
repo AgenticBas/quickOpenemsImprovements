@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts an OpenEMS Edge simulator for UI previews (Codespaces and the "UI Preview" workflow).
+# Starts an OpenEMS Edge simulator for the "UI Preview" workflow.
 # Uses the Gitpod simulator config plus two simulated EVSE charge points.
 # Requires build/openems-edge.jar (./gradlew buildEdge -x test).
 set -euo pipefail
