@@ -77,13 +77,24 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         }
     }
 
+    private static getSwitchingToPhases(state: number | null): 1 | 3 | null {
+        switch (state) {
+            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_SINGLE_PHASE:
+                return 1;
+            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_THREE_PHASE:
+                return 3;
+            default:
+                return null;
+        }
+    }
+
     protected override async generateView(): Promise<OeFormlyView> {
         const edge = this.getEdge();
         const config = this.getConfig();
         const component = this.getComponent();
         this.component = component;
         this.chargePoint = this.getChargePoint(component);
-        this.status.update((status) => ({ ...status, img: this.getImage(false, 0, status.color) }));
+        this.status.update((status) => ({ ...status, img: this.getImage(false, 0, null) }));
 
         const schedule = await this.loadSchedule(edge, config);
 
@@ -140,7 +151,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                 values[component.id + "/ActualMode"] ?? null,
                 this.baseMode,
             ),
-            img: this.getImage(isConnected, activePhases, color),
+            img: this.getImage(isConnected, activePhases, EvseSingleHomeComponent.getSwitchingToPhases(state)),
         });
     }
 
@@ -267,7 +278,11 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
     }
 
     /** Product picture if one exists, else the theme status icon; null if neither exists */
-    private getImage(isConnected: boolean, activePhases: 0 | 1 | 2 | 3, color: string): OeImageComponent["img"] | null {
+    private getImage(
+        isConnected: boolean,
+        activePhases: 0 | 1 | 2 | 3,
+        switchingToPhases: 1 | 3 | null,
+    ): OeImageComponent["img"] | null {
         const chargePoint = this.chargePoint;
         if (chargePoint === null) {
             return null;
@@ -275,10 +290,11 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         if (chargePoint.img.url != null) {
             return chargePoint.img;
         }
-        const url: string | null = chargePoint.getStatusIconUrl(isConnected, activePhases);
+        const url: string | null = chargePoint.getStatusIconUrl(isConnected, activePhases, switchingToPhases);
         if (url === null) {
             return null;
         }
-        return { url: url, width: 70, color: "var(--ion-color-" + color + ")" };
+        // One neutral icon color: state colors would clash with the chart colors
+        return { url: url, width: 70, color: isConnected ? "var(--ion-color-primary)" : "var(--ion-color-medium)" };
     }
 }
