@@ -6,8 +6,11 @@
             },
             "ENERGY_SINCE_START": "Energie seit Ladebeginn",
             "HINT": {
-                "PAUSED_SURPLUS": "Die Ladung wird ausgesetzt, solange der PV-Überschuss unter der Mindestladeleistung liegt. Sie startet automatisch wieder.",
-                "SCHEDULE_OVERRIDE": "Ein Zeitplan ersetzt gerade den Lademodus {{mode}}."
+                "ENERGY_LIMIT_REACHED": "Geschafft: Die gewünschte Energiemenge ist geladen. Beim nächsten Anstecken beginnt eine neue Ladung.",
+                "PAUSED_SURPLUS": "Gerade reicht der Sonnenstrom nicht ganz für die Mindestladeleistung. Sobald wieder genug PV-Überschuss da ist, lädt die Wallbox von selbst weiter.",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "Der PV-Überschuss reicht gerade nicht für 3 Phasen. Die Wallbox lädt gleich 1-phasig weiter, damit möglichst viel Sonnenstrom ins Auto geht.",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Es gibt mehr PV-Überschuss. Die Wallbox schaltet auf 3 Phasen um und pausiert dafür kurz.",
+                "SCHEDULE_OVERRIDE": "Gerade hat ein Zeitplan Vorrang vor dem Lademodus {{mode}}. Danach geht es automatisch mit {{mode}} weiter."
             },
             "POWER": "Leistung",
             "STATE_MACHINE": {

@@ -284,18 +284,26 @@ export namespace ControllerEvseSingleShared {
         actualMode: number | null,
         baseMode: Mode | null,
     ): string | null {
-        if (state === StateMachine.CHARGE_PAUSED && baseMode === Mode.SURPLUS) {
-            return translate.instant("EVSE_SINGLE.HOME.HINT.PAUSED_SURPLUS");
+        const isSurplusActive: boolean = actualMode === MODES.indexOf(Mode.SURPLUS);
+        switch (state) {
+            case StateMachine.CHARGE_PAUSED:
+                return baseMode === Mode.SURPLUS ? translate.instant("EVSE_SINGLE.HOME.HINT.PAUSED_SURPLUS") : null;
+            case StateMachine.PHASE_SWITCH_TO_THREE_PHASE:
+                return isSurplusActive ? translate.instant("EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_THREE_PHASE") : null;
+            case StateMachine.PHASE_SWITCH_TO_SINGLE_PHASE:
+                return isSurplusActive ? translate.instant("EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_SINGLE_PHASE") : null;
+            case StateMachine.FINISHED_ENERGY_SESSION_LIMIT:
+                return translate.instant("EVSE_SINGLE.HOME.HINT.ENERGY_LIMIT_REACHED");
+            case StateMachine.CHARGING:
+            case StateMachine.CHARGE_RESUMING:
+                return isScheduleOverride(actualMode, baseMode)
+                    ? translate.instant("EVSE_SINGLE.HOME.HINT.SCHEDULE_OVERRIDE", {
+                          mode: CONVERT_TO_MODE_LABEL(translate)(baseMode),
+                      })
+                    : null;
+            default:
+                return null;
         }
-        const isCharging: boolean = state === StateMachine.CHARGING || state === StateMachine.CHARGE_RESUMING;
-        const baseModeIndex: number =
-            baseMode === null ? -1 : [Mode.ZERO, Mode.MINIMUM, Mode.SURPLUS, Mode.FORCE].indexOf(baseMode);
-        if (isCharging && actualMode !== null && baseModeIndex !== -1 && actualMode !== baseModeIndex) {
-            return translate.instant("EVSE_SINGLE.HOME.HINT.SCHEDULE_OVERRIDE", {
-                mode: CONVERT_TO_MODE_LABEL(translate)(baseMode),
-            });
-        }
-        return null;
     }
 
     export enum StateMachine {
@@ -339,6 +347,16 @@ export namespace ControllerEvseSingleShared {
         MINIMUM = "MINIMUM",
         SURPLUS = "SURPLUS",
         FORCE = "FORCE",
+    }
+
+    /** Modes in the order of their index in the ActualMode channel */
+    const MODES: Mode[] = [Mode.ZERO, Mode.MINIMUM, Mode.SURPLUS, Mode.FORCE];
+
+    function isScheduleOverride(actualMode: number | null, baseMode: Mode | null): boolean {
+        if (actualMode === null || baseMode === null) {
+            return false;
+        }
+        return actualMode !== MODES.indexOf(baseMode);
     }
 
     /**

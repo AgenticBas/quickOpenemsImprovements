@@ -6,8 +6,11 @@
             },
             "ENERGY_SINCE_START": "Energía desde el último inicio de carga",
             "HINT": {
-                "PAUSED_SURPLUS": "La carga se pausa mientras el excedente fotovoltaico esté por debajo de la potencia mínima de carga. Se reanuda automáticamente.",
-                "SCHEDULE_OVERRIDE": "Un horario sustituye actualmente el modo de carga {{mode}}."
+                "ENERGY_LIMIT_REACHED": "Listo: se ha cargado la cantidad de energía deseada. La próxima vez que conecte un vehículo comenzará una nueva carga.",
+                "PAUSED_SURPLUS": "Ahora mismo la energía solar no alcanza del todo para la potencia mínima de carga. En cuanto vuelva a haber suficiente excedente FV, la carga continúa sola.",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "El excedente FV no alcanza ahora para 3 fases. En un momento la carga continúa en 1 fase, para que llegue al vehículo la mayor cantidad posible de energía solar.",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Hay más excedente FV. El punto de carga cambia a 3 fases y para ello hace una breve pausa.",
+                "SCHEDULE_OVERRIDE": "Ahora mismo un horario tiene prioridad sobre el modo de carga {{mode}}. Después, la carga continúa automáticamente con {{mode}}."
             },
             "POWER": "Potencia",
             "STATE_MACHINE": {

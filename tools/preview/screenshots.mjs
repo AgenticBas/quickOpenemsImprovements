@@ -76,9 +76,10 @@ const scenarios = [
 	["05-gesteckt", { [`${ctrl}/StateMachine`]: 20, [`${cp}/ActivePower`]: 0, [`${ctrl}/SessionEnergy`]: 0, ...phases(0, 0, 0) }],
 	["06-laedt-1-phasig", { [`${ctrl}/StateMachine`]: 50, [`${cp}/ActivePower`]: 3680, ...phases(16000, 0, 0) }],
 	["07-pausiert-ueberschuss", { [`${ctrl}/StateMachine`]: 40, [`${ctrl}/_PropertyMode`]: "SURPLUS", [`${ctrl}/ActualMode`]: 2, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
-	["08-phasenwechsel-3-phasig", { [`${ctrl}/StateMachine`]: 91, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
+	["08-phasenwechsel-3-phasig", { [`${ctrl}/StateMachine`]: 91, [`${ctrl}/ActualMode`]: 2, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
 	["09-zeitplan-uebersteuert", { [`${ctrl}/StateMachine`]: 50, [`${ctrl}/ActualMode`]: 2, [`${cp}/ActivePower`]: 7400, ...phases(10700, 10700, 10700) }],
 	["10-fertig", { [`${ctrl}/StateMachine`]: 60, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
+	["12-energielimit-erreicht", { [`${ctrl}/StateMachine`]: 61, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
 ];
 await page.goto(liveUrl);
 await page.locator(`text="Wallbox Carport" >> visible=true`).first().click();

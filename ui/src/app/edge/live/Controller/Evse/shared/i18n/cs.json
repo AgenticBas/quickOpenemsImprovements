@@ -6,8 +6,11 @@
             },
             "ENERGY_SINCE_START": "Energie od začátku nabíjení",
             "HINT": {
-                "PAUSED_SURPLUS": "Nabíjení je pozastaveno, dokud je přebytek z FV pod minimálním nabíjecím výkonem. Obnoví se automaticky.",
-                "SCHEDULE_OVERRIDE": "Časový plán právě nahrazuje režim nabíjení {{mode}}."
+                "ENERGY_LIMIT_REACHED": "Hotovo: požadované množství energie je nabito. Při příštím připojení začne nové nabíjení.",
+                "PAUSED_SURPLUS": "Solární energie teď úplně nestačí na minimální nabíjecí výkon. Jakmile bude opět dost přebytku z FV, nabíjení samo pokračuje.",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "Přebytek z FV teď nestačí na 3 fáze. Nabíjení za chvíli pokračuje jednofázově, aby do vozidla šlo co nejvíce solární energie.",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Přebytku z FV je více. Nabíjecí stanice přepíná na 3 fáze a na chvíli se kvůli tomu zastaví.",
+                "SCHEDULE_OVERRIDE": "Právě má přednost časový plán před režimem nabíjení {{mode}}. Poté nabíjení automaticky pokračuje v režimu {{mode}}."
             },
             "POWER": "Výkon",
             "STATE_MACHINE": {

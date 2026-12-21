@@ -23,7 +23,25 @@ describe("ControllerEvseSingleShared#getHint", () => {
 
     it("explains a schedule that overrides the base mode", () => {
         expect(ControllerEvseSingleShared.getHint(translate, State.CHARGING, 3, Mode.SURPLUS)).toContain(
-            "overrides the charge mode",
+            "takes priority over the charge mode",
+        );
+    });
+
+    it("explains a phase switch only while charging with surplus", () => {
+        expect(ControllerEvseSingleShared.getHint(translate, State.PHASE_SWITCH_TO_THREE_PHASE, 2, Mode.SURPLUS)).toBe(
+            en.EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_THREE_PHASE,
+        );
+        expect(ControllerEvseSingleShared.getHint(translate, State.PHASE_SWITCH_TO_SINGLE_PHASE, 2, Mode.SURPLUS)).toBe(
+            en.EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_SINGLE_PHASE,
+        );
+        expect(
+            ControllerEvseSingleShared.getHint(translate, State.PHASE_SWITCH_TO_THREE_PHASE, 3, Mode.FORCE),
+        ).toBeNull();
+    });
+
+    it("explains a finished session due to the energy limit", () => {
+        expect(ControllerEvseSingleShared.getHint(translate, State.FINISHED_ENERGY_SESSION_LIMIT, 0, Mode.FORCE)).toBe(
+            en.EVSE_SINGLE.HOME.HINT.ENERGY_LIMIT_REACHED,
         );
     });
 

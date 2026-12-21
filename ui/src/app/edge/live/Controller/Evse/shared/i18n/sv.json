@@ -6,8 +6,11 @@
             },
             "ENERGY_SINCE_START": "Energi sedan senaste laddningsstart",
             "HINT": {
-                "PAUSED_SURPLUS": "Laddningen pausas så länge solcellsöverskottet ligger under den minsta laddeffekten. Den återupptas automatiskt.",
-                "SCHEDULE_OVERRIDE": "Ett schema ersätter just nu laddläget {{mode}}."
+                "ENERGY_LIMIT_REACHED": "Klart: den önskade energimängden är laddad. Nästa gång ett fordon ansluts börjar en ny laddning.",
+                "PAUSED_SURPLUS": "Just nu räcker solelen inte riktigt till den minsta laddeffekten. Så snart det finns tillräckligt med solöverskott igen fortsätter laddningen av sig själv.",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "Solöverskottet räcker just nu inte till 3 faser. Laddningen fortsätter strax på 1 fas, så att så mycket solel som möjligt går till fordonet.",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Det finns mer solöverskott. Laddpunkten växlar till 3 faser och pausar kort för detta.",
+                "SCHEDULE_OVERRIDE": "Just nu har ett schema företräde framför laddläget {{mode}}. Därefter fortsätter laddningen automatiskt med {{mode}}."
             },
             "POWER": "Effekt",
             "STATE_MACHINE": {

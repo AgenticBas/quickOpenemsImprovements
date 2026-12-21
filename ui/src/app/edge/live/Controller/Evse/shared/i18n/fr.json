@@ -6,8 +6,11 @@
             },
             "ENERGY_SINCE_START": "Énergie depuis le dernier début de charge",
             "HINT": {
-                "PAUSED_SURPLUS": "La charge est suspendue tant que le surplus photovoltaïque est inférieur à la puissance de charge minimale. Elle reprend automatiquement.",
-                "SCHEDULE_OVERRIDE": "Un planning remplace actuellement le mode de charge {{mode}}."
+                "ENERGY_LIMIT_REACHED": "C'est fait : la quantité d'énergie souhaitée a été chargée. Une nouvelle charge commence au prochain branchement.",
+                "PAUSED_SURPLUS": "Pour le moment, l'énergie solaire ne suffit pas tout à fait pour la puissance de charge minimale. Dès qu'il y a de nouveau assez de surplus PV, la charge reprend d'elle-même.",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "Le surplus PV ne suffit pas actuellement pour 3 phases. La charge continue dans un instant en monophasé, afin que le plus d'énergie solaire possible aille dans le véhicule.",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Il y a davantage de surplus PV. La borne passe en triphasé et fait une courte pause pour cela.",
+                "SCHEDULE_OVERRIDE": "Un planning est actuellement prioritaire sur le mode de charge {{mode}}. Ensuite, la charge continue automatiquement avec {{mode}}."
             },
             "POWER": "Puissance",
             "STATE_MACHINE": {

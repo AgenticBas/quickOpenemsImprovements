@@ -6,8 +6,11 @@
             },
             "ENERGY_SINCE_START": "Energie sinds de laatste laadstart",
             "HINT": {
-                "PAUSED_SURPLUS": "Het laden wordt onderbroken zolang het PV-overschot onder het minimale laadvermogen ligt. Het hervat automatisch.",
-                "SCHEDULE_OVERRIDE": "Een schema vervangt momenteel de laadmodus {{mode}}."
+                "ENERGY_LIMIT_REACHED": "Klaar: de gewenste hoeveelheid energie is geladen. Bij de volgende keer aansluiten begint een nieuwe laadsessie.",
+                "PAUSED_SURPLUS": "Op dit moment is de zonnestroom net niet genoeg voor het minimale laadvermogen. Zodra er weer genoeg PV-overschot is, gaat het laden vanzelf verder.",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "Het PV-overschot is nu niet genoeg voor 3 fasen. Het laden gaat zo 1-fasig verder, zodat zoveel mogelijk zonnestroom in de auto gaat.",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Er is meer PV-overschot. Het laadpunt schakelt over naar 3 fasen en pauzeert daarvoor even.",
+                "SCHEDULE_OVERRIDE": "Op dit moment heeft een schema voorrang op de laadmodus {{mode}}. Daarna gaat het laden automatisch verder met {{mode}}."
             },
             "POWER": "Vermogen",
             "STATE_MACHINE": {
