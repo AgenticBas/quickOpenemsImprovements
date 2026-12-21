@@ -14,7 +14,7 @@ import { ScheduleChartComponent } from "./schedule-chart";
 /** Power of one energy scheduled consumer (e.g. miner, EVSE) for the last 4 h and the next 20 h. */
 @Component({
     selector: "oe-managed-consumption-chart",
-    templateUrl: "../abstracthistorychart.html",
+    templateUrl: "../../../../edge/history/abstracthistorychart.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
