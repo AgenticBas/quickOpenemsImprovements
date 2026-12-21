@@ -1,0 +1,112 @@
+name: UI Preview
+# Starts an OpenEMS Edge simulator (incl. simulated EVSE charge points) and the UI,
+# takes screenshots and posts them as a comment on the pull request.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'ui/**'
+      - 'tools/preview/**'
+      - '.github/workflows/ui-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ui-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    # Only for branches of this repository (needs write access to publish the images)
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Java 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+          cache: gradle
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Setup Cache for Node.js
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.npm
+            ~/.ng
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: ${{ runner.os }}-node-
+
+      - name: Build OpenEMS Edge
+        run: ./gradlew buildEdge -x test --console=plain --warn
+
+      - name: Start Edge simulator and UI
+        run: |
+          nohup tools/preview/start-edge.sh > edge.log 2>&1 &
+          cd ui
+          npm ci --prefer-offline --cache ~/.npm
+          nohup node_modules/.bin/ng serve --build-target app:build:openems,openems-edge-docker \
+            --proxy-config ../tools/preview/proxy.conf.json > ../ui.log 2>&1 &
+          timeout 600 bash -c 'until curl -sf http://localhost:4200 > /dev/null; do sleep 5; done'
+          timeout 300 bash -c 'until (echo > /dev/tcp/localhost/8085) 2> /dev/null; do sleep 5; done'
+
+      - name: Take screenshots
+        run: |
+          mkdir -p /tmp/pw && cp tools/preview/screenshots.mjs /tmp/pw/
+          cd /tmp/pw
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+          node screenshots.mjs http://localhost:4200 "$GITHUB_WORKSPACE/screenshots"
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-preview
+          path: |
+            screenshots/
+            edge.log
+            ui.log
+
+      - name: Publish screenshots on pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          # Store images on the orphan branch "ui-preview" so the comment can show them inline
+          DIR="pr-$PR/${SHA::7}"
+          git clone --quiet --depth 1 --branch ui-preview \
+            "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" /tmp/pub \
+            || { git init --quiet -b ui-preview /tmp/pub \
+                 && git -C /tmp/pub remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"; }
+          mkdir -p "/tmp/pub/$DIR" && cp screenshots/*.png "/tmp/pub/$DIR/"
+          cd /tmp/pub
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit --quiet -m "UI preview for #$PR ($SHA)" && git push --quiet origin ui-preview
+
+          BODY="<!-- ui-preview -->"$'\n'"### UI-Vorschau für ${SHA::7}"$'\n\n'
+          BODY+="Live ansehen: [Codespace öffnen](https://codespaces.new/$GITHUB_REPOSITORY/tree/$BRANCH?quickstart=1) (Login-Passwort: \`admin\`)"$'\n\n'
+          for f in "$DIR"/*.png; do
+            BODY+="**$(basename "$f" .png)**"$'\n'"![$(basename "$f")](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/ui-preview/$f)"$'\n\n'
+          done
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq '[.[] | select(.body | startswith("<!-- ui-preview -->"))][0].id // empty')
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -f body="$BODY" > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" > /dev/null
+          fi

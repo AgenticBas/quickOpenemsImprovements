@@ -1,0 +1,7 @@
+{
+	"/openems-edge": {
+		"target": "ws://localhost:8085",
+		"ws": true,
+		"pathRewrite": { "^/openems-edge": "" }
+	}
+}
