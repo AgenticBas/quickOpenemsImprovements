@@ -11,12 +11,16 @@
             },
             "POWER": "Potencia",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Carga desactivada",
+                "CHARGE_PAUSED": "Carga en pausa",
+                "CHARGE_RESUMING": "La carga se reanuda",
                 "CHARGING": "Cargando",
                 "EV_CONNECTED": "VE conectado",
                 "EV_NOT_CONNECTED": "VE no conectado",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Carga finalizada por el límite de energía",
                 "FINISHED_EV_STOP": "Carga finalizada por el VE",
                 "LABEL": "Estado",
+                "NOT_READY": "No preparado",
                 "PHASE_SWITCH": "Cambio de fases manual",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Cambio a monofásico",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Cambio a trifásico"

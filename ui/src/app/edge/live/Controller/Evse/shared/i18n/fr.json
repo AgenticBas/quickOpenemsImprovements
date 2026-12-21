@@ -11,12 +11,16 @@
             },
             "POWER": "Puissance",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Charge désactivée",
+                "CHARGE_PAUSED": "Charge en pause",
+                "CHARGE_RESUMING": "La charge reprend",
                 "CHARGING": "En charge",
                 "EV_CONNECTED": "VE connecté",
                 "EV_NOT_CONNECTED": "VE non connecté",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Charge terminée par la limite d'énergie",
                 "FINISHED_EV_STOP": "Charge terminée par le VE",
                 "LABEL": "État",
+                "NOT_READY": "Pas prêt",
                 "PHASE_SWITCH": "Commutation de phases manuelle",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Passage en monophasé",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Passage en triphasé"

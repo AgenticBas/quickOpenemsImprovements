@@ -11,12 +11,16 @@
             },
             "POWER": "Výkon",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Nabíjení zakázáno",
+                "CHARGE_PAUSED": "Nabíjení pozastaveno",
+                "CHARGE_RESUMING": "Nabíjení pokračuje",
                 "CHARGING": "Nabíjí se",
                 "EV_CONNECTED": "EV připojeno",
                 "EV_NOT_CONNECTED": "EV není připojeno",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Nabíjení ukončeno energetickým limitem",
                 "FINISHED_EV_STOP": "Nabíjení ukončeno vozidlem EV",
                 "LABEL": "Stav",
+                "NOT_READY": "Nepřipraveno",
                 "PHASE_SWITCH": "Ruční přepínání fází",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Přepnutí na 1fázové",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Přepnutí na 3fázové"

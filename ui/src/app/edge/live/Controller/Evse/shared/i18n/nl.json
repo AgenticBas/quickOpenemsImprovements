@@ -11,12 +11,16 @@
             },
             "POWER": "Vermogen",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Laden uitgeschakeld",
+                "CHARGE_PAUSED": "Laden gepauzeerd",
+                "CHARGE_RESUMING": "Laden wordt hervat",
                 "CHARGING": "Aan het laden",
                 "EV_CONNECTED": "EV aangesloten",
                 "EV_NOT_CONNECTED": "EV niet aangesloten",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Laden beëindigd door energielimiet",
                 "FINISHED_EV_STOP": "Laden beëindigd door EV",
                 "LABEL": "Status",
+                "NOT_READY": "Niet gereed",
                 "PHASE_SWITCH": "Handmatige fase-omschakeling",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Omschakelen naar 1-fase",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Omschakelen naar 3-fase"

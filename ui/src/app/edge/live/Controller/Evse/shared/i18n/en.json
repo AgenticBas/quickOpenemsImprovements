@@ -11,12 +11,16 @@
             },
             "POWER": "Power",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Charging disabled",
+                "CHARGE_PAUSED": "Charging paused",
+                "CHARGE_RESUMING": "Charging resumes",
                 "CHARGING": "Charging",
                 "EV_CONNECTED": "EV connected",
                 "EV_NOT_CONNECTED": "EV not connected",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Charging finished by energy limit",
                 "FINISHED_EV_STOP": "Charging finished by EV",
                 "LABEL": "State",
+                "NOT_READY": "Not ready",
                 "PHASE_SWITCH": "Manual Phaseswitch",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Switch to 1-phase",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Switch to 3-phase"
@@ -58,7 +62,6 @@
                 "DESCRIPTION": "Specifies a fixed charging mode between two times.",
                 "TITLE": "Manual"
             },
-
             "MISSING_BATTERY_CAPACITY": "The configured vehicle battery capacity is unavailable or invalid.",
             "MISSING_SESSION_ENERGY": "The charging amount is invalid or missing. Please correct your entry.",
             "MODE": "Charging mode",

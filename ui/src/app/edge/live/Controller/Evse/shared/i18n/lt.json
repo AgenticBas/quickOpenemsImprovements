@@ -11,12 +11,16 @@
             },
             "POWER": "Galia",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Įkrovimas išjungtas",
+                "CHARGE_PAUSED": "Įkrovimas pristabdytas",
+                "CHARGE_RESUMING": "Įkrovimas atnaujinamas",
                 "CHARGING": "Įkrovimas",
                 "EV_CONNECTED": "EV prijungtas",
                 "EV_NOT_CONNECTED": "EV neprijungtas",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Įkrovimas baigtas pagal energijos limitą",
                 "FINISHED_EV_STOP": "Įkrovimas baigtas transporto priemonės",
                 "LABEL": "Būsena",
+                "NOT_READY": "Neparuošta",
                 "PHASE_SWITCH": "Rankinis fazių perjungimas",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Perjungti į vienfazį",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Perjungti į trifazį"

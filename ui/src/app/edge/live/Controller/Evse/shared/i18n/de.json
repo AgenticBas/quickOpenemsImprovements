@@ -11,12 +11,16 @@
             },
             "POWER": "Leistung",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Ladung deaktiviert",
+                "CHARGE_PAUSED": "Ladung pausiert",
+                "CHARGE_RESUMING": "Ladung wird fortgesetzt",
                 "CHARGING": "Lädt",
                 "EV_CONNECTED": "EV verbunden",
                 "EV_NOT_CONNECTED": "EV nicht verbunden",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Ladevorgang beendet durch Energielimit",
                 "FINISHED_EV_STOP": "Ladevorgang beendet durch EV",
                 "LABEL": "Status",
+                "NOT_READY": "Nicht bereit",
                 "PHASE_SWITCH": "Manuelles Phasenwechseln",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Wechsel auf 1-phasig",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Wechsel auf 3-phasig"
@@ -58,7 +62,6 @@
                 "DESCRIPTION": "Gibt einen festen Lademodus zwischen zwei Zeitpunkten vor.",
                 "TITLE": "Manuell"
             },
-
             "MISSING_BATTERY_CAPACITY": "Die konfigurierte Fahrzeugbatteriekapazität ist nicht verfügbar oder ungültig.",
             "MISSING_SESSION_ENERGY": "Die Lademenge ist ungültig oder fehlt. Bitte korrigieren Sie die Eingabe.",
             "MODE": "Lademodus",
