@@ -51,7 +51,7 @@ import { ChargeModeComponent } from "src/app/edge/live/Controller/Evse/pages/cha
 import { EvseEnergyLimitComponent } from "src/app/edge/live/Controller/Evse/pages/energy-limit/energy-limit";
 import { ModalComponent as EvseForecastComponent } from "src/app/edge/live/Controller/Evse/pages/forecast/forecast";
 import { ModalComponent as EvseHistoryComponent } from "src/app/edge/live/Controller/Evse/pages/history/history";
-import { ModalComponent as EvseSingleComponent } from "src/app/edge/live/Controller/Evse/pages/home";
+import { EvseSingleHomeComponent } from "src/app/edge/live/Controller/Evse/pages/home";
 import { EvsePhaseSwitchingComponent } from "src/app/edge/live/Controller/Evse/pages/phase-switching/phase-switching";
 import { EvseScheduleComponent } from "src/app/edge/live/Controller/Evse/pages/schedule/schedule.component";
 import { EvseAddTaskComponent } from "src/app/edge/live/Controller/Evse/pages/schedule/task/add/add";
@@ -122,7 +122,7 @@ const controllerRoutes: (suffix: string | null) => Routes = (prefix: string | nu
             children: [
                 {
                     path: "",
-                    component: EvseSingleComponent,
+                    component: EvseSingleHomeComponent,
                 },
                 {
                     path: "history",

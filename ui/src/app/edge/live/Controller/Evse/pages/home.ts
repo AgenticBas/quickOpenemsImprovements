@@ -1,68 +1,58 @@
-import { ChangeDetectionStrategy, Component, inject, Injector } from "@angular/core";
-import { FormControl, FormGroup } from "@angular/forms";
-import { filter, take } from "rxjs";
+import { CommonModule } from "@angular/common";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
+import { FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { IonicModule } from "@ionic/angular";
+import { FormlyModule } from "@ngx-formly/core";
+import { LiveDataService } from "src/app/edge/live/livedataservice";
+import { TimeLineChartComponent } from "src/app/shared/components/chart/timeline-chart/timeline-chart";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
-import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
 import { OeImageComponent } from "src/app/shared/components/oe-img/oe-img";
+import { OneTasksComponent } from "src/app/shared/components/schedule/one-tasks/one-tasks";
+import { Converter } from "src/app/shared/components/shared/converter";
+import { DataService } from "src/app/shared/components/shared/dataservice";
+import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { UserService } from "src/app/shared/service/user.service";
-import { ChannelAddress, CurrentData, EdgeConfig } from "src/app/shared/shared";
-import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
-import { environment } from "src/environments";
+import { ChannelAddress, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
+import { EvseScheduleModeChartComponent } from "./forecast/chart/evse-schedule-mode-chart";
+import { EvseManagedConsumptionChartComponent } from "./forecast/chart/managed-consumption.chart";
+import { SchedulePowerChartComponent } from "./forecast/chart/power.chart";
+import { ScheduleChartComponent } from "./forecast/chart/schedule.chart";
 import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
+import { EvseStatusHeaderComponent, EvseStatusView } from "./status-header";
 
+/**
+ * First level of the EVSE single controller.
+ *
+ * Follows the shared consumer layout: now (state, context, hint), timeline, power with chart, mode with chart, details.
+ */
 @Component({
     selector: "oe-controller-evse-single-home",
-    templateUrl: "./home.html",
-    standalone: false,
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styles: [
-        `
-            .oe-modal-buttons-text-size {
-                form ion-segment ion-segment-button ion-label {
-                    white-space: pre-wrap;
-                    font-size: x-small !important;
-                }
-            }
-        `,
-    ],
+    templateUrl: "../../../../../shared/components/formly/formly-field-modal/template.html",
+    standalone: true,
+    providers: [{ provide: DataService, useClass: LiveDataService }],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
 })
-export class ModalComponent extends AbstractModal {
+export class EvseSingleHomeComponent extends AbstractFormlyComponent {
     /** Minimum current in [mA] on a phase to be shown as active */
     private static readonly MIN_PHASE_CURRENT: number = 1000;
+    private static readonly LARGE = { name: { fontSize: "large" }, value: { fontSize: "large" } };
 
-    protected payloadFactory: EvsePayloadFactory | null = null;
-    protected showNewFooter: boolean = true;
-    protected label: string | null = null;
-    protected chargePointComponent: EdgeConfig.Component | null = null;
+    protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
 
-    protected img: OeImageComponent["img"] | null = null;
-    protected stateLabel: string = "-";
-    protected stateColor: string = "medium";
-    /** Context line below the state, e.g. "3 Phasen · 156 Wh" */
-    protected contextLine: string | null = null;
-    protected hint: string | null = null;
-    protected readonly assistant = environment.icons.ASSISTANT;
-    protected readonly HEADER_STYLE = { name: { fontSize: "large" }, value: { fontSize: "large" } };
-    /** Schedule for the shared mode timeline; null shows the legacy schedule chart instead */
-    protected modeSchedule: GetSchedule.Response | null = null;
-
-    protected readonly CONVERT_TO_MODE_LABEL = ControllerEvseSingleShared.CONVERT_TO_MODE_LABEL(this.translate);
-    protected readonly CONVERT_TO_STATE_MACHINE_LABEL = ControllerEvseSingleShared.CONVERT_TO_STATE_MACHINE_LABEL(
-        this.translate,
-    );
-    protected readonly CONVERT_TO_ACTUAL_MODE_LABEL = ControllerEvseSingleShared.CONVERT_TO_ACTUAL_MODE_LABEL(
-        this.translate,
-    );
-    protected readonly CONVERT_TO_PHASE_SWITCH_LABEL = ControllerEvseSingleShared.CONVERT_TO_PHASE_SWITCH_LABEL(
-        this.translate,
-    );
-    protected readonly CONVERT_TO_ENERGY_LIMIT_LABEL = ControllerEvseSingleShared.CONVERT_TO_ENERGY_LIMIT_LABEL();
-    protected oneTasks: OneTaskVM[] = [];
-    private readonly injector = inject(Injector);
-    private evseChargepoint: EvseChargepoint | null = null;
+    private readonly userService = inject(UserService);
+    private readonly status = signal<EvseStatusView>({
+        label: "-",
+        color: "medium",
+        context: null,
+        hint: null,
+        img: null,
+    });
+    private component: EdgeConfig.Component | null = null;
+    private chargePoint: EvseChargepoint | null = null;
 
     private static getStateColor(state: number | null): string {
         switch (state) {
@@ -83,132 +73,153 @@ export class ModalComponent extends AbstractModal {
         }
     }
 
-    public override async updateComponent(config: EdgeConfig) {
-        return new Promise<void>((res) => {
-            this.route.params
-                .pipe(
-                    filter((params) => params != null),
-                    take(1),
-                )
-                .subscribe((params) => {
-                    this.component = config.getComponent(params.componentId);
-                    res();
-                });
-        });
-    }
-
-    protected override onIsInitialized(): void {
-        AssertionUtils.assertIsDefined(this.component);
-
-        this.chargePointComponent = this.config.getComponentFromOtherComponentsProperty(
-            this.component.id,
-            "chargePoint.id",
+    protected override async generateView(): Promise<OeFormlyView> {
+        const edge = this.getEdge();
+        const config = this.getConfig();
+        const component = this.getComponent();
+        this.component = component;
+        this.chargePoint = EvseChargepoint.getEvseChargepoint(
+            config.getComponentFromOtherComponentsProperty(component.id, "chargePoint.id"),
         );
+        this.status.update((status) => ({ ...status, img: this.getImage(false, 0, status.color) }));
 
-        void this.loadModeSchedule(this.component.id);
+        const energyScheduler = new EnergyScheduler(config, edge);
+        await energyScheduler.updateSchedule(edge, this.service.websocket, this.injector);
 
-        this.evseChargepoint = EvseChargepoint.getEvseChargepoint(this.chargePointComponent);
-        if (this.evseChargepoint == null || this.chargePointComponent == null) {
-            return;
-        }
-
-        this.img = this.getStatusIcon(false, 0) ?? this.evseChargepoint.img;
-        const userService = this.injector.get(UserService);
-
-        this.payloadFactory = new EvsePayloadFactory(this.edge, userService);
+        return {
+            title: component.alias,
+            lines: this.getLines(component, edge, energyScheduler.schedule),
+            component,
+            edge,
+        };
     }
 
-    protected override getChannelAddresses(): ChannelAddress[] {
-        if (this.component == null) {
-            return [];
-        }
+    protected override async getChannelAddresses(): Promise<ChannelAddress[]> {
+        const component = this.component ?? this.getComponent();
+        const chargePoint =
+            this.chargePoint ??
+            EvseChargepoint.getEvseChargepoint(
+                this.getConfig().getComponentFromOtherComponentsProperty(component.id, "chargePoint.id"),
+            );
         const channelAddresses: ChannelAddress[] = [
-            new ChannelAddress(this.component.id, "StateMachine"),
-            new ChannelAddress(this.component.id, "SessionEnergy"),
-            new ChannelAddress(this.component.id, "ActualMode"),
-            new ChannelAddress(this.component.id, "_PropertyMode"),
+            new ChannelAddress(component.id, "StateMachine"),
+            new ChannelAddress(component.id, "SessionEnergy"),
+            new ChannelAddress(component.id, "ActualMode"),
+            new ChannelAddress(component.id, "_PropertyMode"),
         ];
-        const chargePoint: EdgeConfig.Component | null = this.config.getComponentFromOtherComponentsProperty(
-            this.component.id,
-            "chargePoint.id",
-        );
-        if (chargePoint != null) {
+        if (chargePoint !== null) {
             channelAddresses.push(
-                new ChannelAddress(chargePoint.id, "CurrentL1"),
-                new ChannelAddress(chargePoint.id, "CurrentL2"),
-                new ChannelAddress(chargePoint.id, "CurrentL3"),
+                new ChannelAddress(chargePoint.component.id, "CurrentL1"),
+                new ChannelAddress(chargePoint.component.id, "CurrentL2"),
+                new ChannelAddress(chargePoint.component.id, "CurrentL3"),
             );
         }
         return channelAddresses;
     }
 
     protected override onCurrentData(currentData: CurrentData): void {
-        if (this.component == null) {
+        const component = this.component;
+        if (component === null) {
             return;
         }
-        const state: number | null = currentData.allComponents[this.component.id + "/StateMachine"] ?? null;
-        this.stateLabel = this.CONVERT_TO_STATE_MACHINE_LABEL(state);
-        this.stateColor = ModalComponent.getStateColor(state);
-        this.hint = ControllerEvseSingleShared.getHint(
-            this.translate,
-            state,
-            currentData.allComponents[this.component.id + "/ActualMode"] ?? null,
-            currentData.allComponents[this.component.id + "/_PropertyMode"] ?? null,
-        );
-
-        const chargePoint: EvseChargepoint | null = this.evseChargepoint;
-        if (chargePoint == null) {
-            return;
-        }
-
-        const isConnected: boolean = state != null && state >= ControllerEvseSingleShared.StateMachine.EV_CONNECTED;
+        const values = currentData.allComponents;
+        const state: number | null = values[component.id + "/StateMachine"] ?? null;
+        const color = EvseSingleHomeComponent.getStateColor(state);
+        const isConnected: boolean = state !== null && state >= ControllerEvseSingleShared.StateMachine.EV_CONNECTED;
+        const chargePointId = this.chargePoint?.component.id ?? null;
         const activePhases = ["CurrentL1", "CurrentL2", "CurrentL3"].filter(
-            (channelId) =>
-                (currentData.allComponents[chargePoint.component.id + "/" + channelId] ?? 0) >
-                ModalComponent.MIN_PHASE_CURRENT,
+            (channelId) => (values[chargePointId + "/" + channelId] ?? 0) > EvseSingleHomeComponent.MIN_PHASE_CURRENT,
         ).length as 0 | 1 | 2 | 3;
-        this.contextLine = this.getContextLine(
-            isConnected,
-            activePhases,
-            currentData.allComponents[this.component.id + "/SessionEnergy"] ?? null,
-        );
 
-        const statusIcon: OeImageComponent["img"] = this.getStatusIcon(isConnected, activePhases);
-        if (statusIcon === null) {
-            return;
-        }
-        if (this.img?.url !== statusIcon.url || this.img?.color !== statusIcon.color) {
-            this.img = statusIcon;
-        }
-    }
-
-    protected override getFormGroup(): FormGroup {
-        AssertionUtils.assertIsDefined(this.component);
-        return this.formBuilder.group({
-            mode: new FormControl(this.component.properties.mode),
+        this.status.set({
+            label: ControllerEvseSingleShared.CONVERT_TO_STATE_MACHINE_LABEL(this.translate)(state),
+            color: color,
+            context: this.getContext(isConnected, activePhases, values[component.id + "/SessionEnergy"] ?? null),
+            hint: ControllerEvseSingleShared.getHint(
+                this.translate,
+                state,
+                values[component.id + "/ActualMode"] ?? null,
+                values[component.id + "/_PropertyMode"] ?? null,
+            ),
+            img: this.getImage(isConnected, activePhases, color),
         });
     }
 
-    protected hideFooter() {
-        this.showNewFooter = !this.showNewFooter;
+    protected override getFormGroup(): FormGroup {
+        return new FormGroup({});
     }
 
-    private async loadModeSchedule(componentId: string): Promise<void> {
-        if (this.edge === null) {
-            return;
+    private getLines(component: EdgeConfig.Component, edge: Edge, schedule: GetSchedule.Response): OeFormlyField[] {
+        const lines: OeFormlyField[] = [
+            {
+                type: "component-line",
+                component: EvseStatusHeaderComponent,
+                inputs: { status: this.status.asReadonly() },
+            },
+        ];
+        const hasSchedule = schedule.data24h.some((entry) => entry.eshs.some((esh) => esh.id === component.id));
+
+        if (hasSchedule) {
+            lines.push({
+                type: "component-line",
+                component: TimeLineChartComponent,
+                inputs: { data: schedule },
+            });
         }
-        const energyScheduler = new EnergyScheduler(this.config, this.edge);
-        await energyScheduler.updateSchedule(this.edge, this.websocket, this.injector);
-        const schedule: GetSchedule.Response = energyScheduler.schedule;
-        this.modeSchedule = schedule.hasModeForEsh(componentId) ? schedule : null;
-        this.ref.markForCheck();
+        lines.push({ type: "horizontal-line" });
+
+        if (this.chargePoint !== null) {
+            lines.push({
+                type: "channel-line",
+                name: this.translate.instant("EVSE_SINGLE.HOME.POWER"),
+                channel: new ChannelAddress(this.chargePoint.component.id, "ActivePower").toString(),
+                converter: Converter.POWER_IN_KILO_WATT,
+                style: EvseSingleHomeComponent.LARGE,
+                cssClass: "ion-padding-top",
+            });
+        }
+        lines.push(
+            hasSchedule
+                ? {
+                      type: "component-line",
+                      component: EvseManagedConsumptionChartComponent,
+                      inputs: { edge, refresh: false, data: schedule, componentId: component.id },
+                  }
+                : {
+                      // Without energy scheduler data, keep the previous chart
+                      type: "component-line",
+                      component: SchedulePowerChartComponent,
+                      inputs: { edge, refresh: true, component, showOnlyChargePower: true },
+                  },
+            {
+                type: "channel-line",
+                name: this.translate.instant("GENERAL.MODE"),
+                channel: new ChannelAddress(component.id, "ActualMode").toString(),
+                converter: ControllerEvseSingleShared.CONVERT_TO_ACTUAL_MODE_LABEL(this.translate),
+                style: EvseSingleHomeComponent.LARGE,
+                cssClass: "ion-padding-top",
+            },
+            schedule.hasModeForEsh(component.id)
+                ? {
+                      type: "component-line",
+                      component: EvseScheduleModeChartComponent,
+                      inputs: { edge, refresh: false, data: schedule, componentId: component.id },
+                  }
+                : {
+                      type: "component-line",
+                      component: ScheduleChartComponent,
+                      inputs: { edge, refresh: true, component },
+                  },
+            {
+                type: "component-line",
+                component: OneTasksComponent,
+                inputs: { payloadFactory: new EvsePayloadFactory(edge, this.userService) },
+            },
+        );
+        return lines;
     }
 
-    private getContextLine(
-        isConnected: boolean,
-        activePhases: 0 | 1 | 2 | 3,
-        sessionEnergy: number | null,
-    ): string | null {
+    private getContext(isConnected: boolean, activePhases: 0 | 1 | 2 | 3, sessionEnergy: number | null): string | null {
         if (isConnected === false) {
             return null;
         }
@@ -226,31 +237,25 @@ export class ModalComponent extends AbstractModal {
             parts.push(
                 this.translate.instant("EVSE_SINGLE.HOME.ENERGY_SINCE_START") +
                     " " +
-                    this.Converter.TO_WATT_HOURS(sessionEnergy),
+                    Converter.TO_WATT_HOURS(sessionEnergy),
             );
         }
         return parts.length > 0 ? parts.join(" · ") : null;
     }
 
-    private getStatusIcon(isConnected: boolean, activePhases: 0 | 1 | 2 | 3): OeImageComponent["img"] {
-        if (this.evseChargepoint == null || this.evseChargepoint.img.url != null) {
-            // Prefer the product picture, if one exists
+    /** Product picture if one exists, else the theme status icon; null if neither exists */
+    private getImage(isConnected: boolean, activePhases: 0 | 1 | 2 | 3, color: string): OeImageComponent["img"] | null {
+        const chargePoint = this.chargePoint;
+        if (chargePoint === null) {
             return null;
         }
-        const url: string | null = this.evseChargepoint.getStatusIconUrl(isConnected, activePhases);
+        if (chargePoint.img.url != null) {
+            return chargePoint.img;
+        }
+        const url: string | null = chargePoint.getStatusIconUrl(isConnected, activePhases);
         if (url === null) {
             return null;
         }
-        return {
-            url: url,
-            width: 70,
-            color: "var(--ion-color-" + this.stateColor + ")",
-        };
+        return { url: url, width: 70, color: "var(--ion-color-" + color + ")" };
     }
-}
-
-export interface OneTaskVM {
-    start: string;
-    end: string;
-    mode: string;
 }

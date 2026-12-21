@@ -15,14 +15,12 @@ import { Language } from "src/app/shared/type/language";
 import { FlatComponent } from "./flat/flat";
 import { ChargeModeComponent } from "./pages/chargemode/chargemode";
 import { EvseEnergyLimitComponent } from "./pages/energy-limit/energy-limit";
-import { EvseScheduleModeChartComponent } from "./pages/forecast/chart/evse-schedule-mode-chart";
 import { SchedulePowerChartComponent } from "./pages/forecast/chart/power.chart";
 import { ScheduleChartComponent } from "./pages/forecast/chart/schedule.chart";
 import { ModalComponent as EvseForecastPageComponent } from "./pages/forecast/forecast";
 import { ChartComponent } from "./pages/history/chart/power.chart";
 import { ChartComponent as StatusChartComponent } from "./pages/history/chart/status.chart";
 import { ModalComponent as EvseHistoryPageComponent } from "./pages/history/history";
-import { ModalComponent } from "./pages/home";
 import { EvsePhaseSwitchingComponent } from "./pages/phase-switching/phase-switching";
 import { EvseAddTaskComponent } from "./pages/schedule/task/add/add";
 import { UpdateAppConfigComponent } from "./pages/update-app-config/update-app-config";
@@ -51,11 +49,9 @@ import sv from "./shared/i18n/sv.json";
         EvseAddTaskComponent,
         OneTasksComponent,
         EvseHistoryPageComponent,
-        EvseScheduleModeChartComponent,
     ],
     declarations: [
         FlatComponent,
-        ModalComponent,
         ChargeModeComponent,
         EvseForecastPageComponent,
         EvseEnergyLimitComponent,
