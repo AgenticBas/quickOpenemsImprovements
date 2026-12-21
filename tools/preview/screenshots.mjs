@@ -14,8 +14,24 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, dev
 // Channel values that replace the simulator values in every message from the Edge, e.g.
 // { "ctrlEvseSingle0/StateMachine": 50 }. Used to show states the simulator does not reach.
 let overrides = {};
+// Optional schedule of one ESHS that matches the overridden state:
+// { id, plan: (hoursFromNow) => ({ mode, power }) } with mode 0 to 3 and power in [W]
+let scheduleOverride = null;
+function applyScheduleOverride(entry) {
+	const esh = entry.eshs.find((e) => e.id === scheduleOverride.id);
+	if (esh === undefined) {
+		return;
+	}
+	const { mode, power } = scheduleOverride.plan((Date.parse(entry.timestamp) - Date.now()) / 3_600_000);
+	esh.mode = mode;
+	esh.managedConsumption = power;
+}
 function applyOverrides(value) {
 	if (value === null || typeof value !== "object") {
+		return;
+	}
+	if (scheduleOverride !== null && Array.isArray(value.eshs) && typeof value.timestamp === "string") {
+		applyScheduleOverride(value);
 		return;
 	}
 	for (const [key, child] of Object.entries(value)) {
@@ -30,7 +46,7 @@ await page.routeWebSocket(/openems-edge/, (ws) => {
 	const server = ws.connectToServer();
 	ws.onMessage((message) => server.send(message));
 	server.onMessage((message) => {
-		if (Object.keys(overrides).length === 0 || typeof message !== "string") {
+		if ((Object.keys(overrides).length === 0 && scheduleOverride === null) || typeof message !== "string") {
 			ws.send(message);
 			return;
 		}
@@ -67,19 +83,40 @@ for (const [i, name] of names.entries()) {
 	await shot(`0${i + 2}-${name.toLowerCase().replace(/\s+/g, "-")}`);
 }
 
-// Use cases of "Wallbox Carport" (base mode FORCE) the simulator does not reach by itself
+// Use cases of "Wallbox Carport" the simulator does not reach by itself. State, mode and the
+// 4 h / 20 h schedule are set to match each other. Modes: 0 none, 1 minimum, 2 surplus, 3 force.
 const ctrl = "ctrlEvseSingle0";
 const cp = "evseChargePoint0";
 const phases = (l1, l2, l3) => ({ [`${cp}/CurrentL1`]: l1, [`${cp}/CurrentL2`]: l2, [`${cp}/CurrentL3`]: l3 });
+const surplus = (state, actualMode, powerW) => ({
+	[`${ctrl}/StateMachine`]: state,
+	[`${ctrl}/_PropertyMode`]: "SURPLUS",
+	[`${ctrl}/ActualMode`]: actualMode,
+	[`${cp}/ActivePower`]: powerW,
+});
+const force = (state, powerW) => ({
+	[`${ctrl}/StateMachine`]: state,
+	[`${ctrl}/_PropertyMode`]: "FORCE",
+	[`${ctrl}/ActualMode`]: 3,
+	[`${cp}/ActivePower`]: powerW,
+});
+const between = (h, from, to) => h >= from && h < to;
 const scenarios = [
-	["04-nicht-gesteckt", { [`${ctrl}/StateMachine`]: 10, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
-	["05-gesteckt", { [`${ctrl}/StateMachine`]: 20, [`${cp}/ActivePower`]: 0, [`${ctrl}/SessionEnergy`]: 0, ...phases(0, 0, 0) }],
-	["06-laedt-1-phasig", { [`${ctrl}/StateMachine`]: 50, [`${cp}/ActivePower`]: 3680, ...phases(16000, 0, 0) }],
-	["07-pausiert-ueberschuss", { [`${ctrl}/StateMachine`]: 40, [`${ctrl}/_PropertyMode`]: "SURPLUS", [`${ctrl}/ActualMode`]: 2, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
-	["08-phasenwechsel-3-phasig", { [`${ctrl}/StateMachine`]: 91, [`${ctrl}/ActualMode`]: 2, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
-	["09-zeitplan-uebersteuert", { [`${ctrl}/StateMachine`]: 50, [`${ctrl}/ActualMode`]: 2, [`${cp}/ActivePower`]: 7400, ...phases(10700, 10700, 10700) }],
-	["10-fertig", { [`${ctrl}/StateMachine`]: 60, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
-	["12-energielimit-erreicht", { [`${ctrl}/StateMachine`]: 61, [`${cp}/ActivePower`]: 0, ...phases(0, 0, 0) }],
+	["04-nicht-gesteckt", { ...surplus(10, 0, 0), ...phases(0, 0, 0) }, () => ({ mode: 2, power: 0 })],
+	["05-gesteckt", { ...surplus(20, 2, 0), [`${ctrl}/SessionEnergy`]: 0, ...phases(0, 0, 0) },
+		(h) => ({ mode: 2, power: between(h, 13, 17) ? 3700 : 0 })],
+	["06-laedt-1-phasig", { ...surplus(50, 2, 3680), ...phases(16000, 0, 0) },
+		(h) => ({ mode: 2, power: between(h, -1.5, 1.5) ? 3680 : 0 })],
+	["07-pausiert-ueberschuss", { ...surplus(40, 2, 0), ...phases(0, 0, 0) },
+		(h) => ({ mode: 2, power: between(h, -3, -0.5) || between(h, 14, 18) ? 3700 : 0 })],
+	["08-phasenwechsel-3-phasig", { ...surplus(91, 2, 0), ...phases(0, 0, 0) },
+		(h) => ({ mode: 2, power: between(h, -2, 0) ? 1400 : between(h, 0, 2) ? 7000 : 0 })],
+	["09-zeitplan-uebersteuert", { ...surplus(50, 3, 11000), ...phases(16000, 16000, 16000) },
+		(h) => (between(h, -1, 2) ? { mode: 3, power: 11000 } : { mode: 2, power: 0 })],
+	["10-fertig", { ...force(60, 0), ...phases(0, 0, 0) },
+		(h) => ({ mode: 3, power: between(h, -3, -0.5) ? 11000 : 0 })],
+	["12-energielimit-erreicht", { ...force(61, 0), ...phases(0, 0, 0) },
+		(h) => ({ mode: 3, power: between(h, -3, -0.5) ? 11000 : 0 })],
 ];
 await page.goto(liveUrl);
 await page.locator(`text="Wallbox Carport" >> visible=true`).first().click();
@@ -96,14 +133,16 @@ async function openCarport() {
 		await page.locator(`text="Wallbox Carport" >> visible=true`).first().click();
 	}
 }
-for (const [name, values] of scenarios) {
+for (const [name, values, plan] of scenarios) {
 	overrides = values;
+	scheduleOverride = { id: ctrl, plan };
 	await openCarport();
 	await shot(name);
 }
 
 // Smartphone, charging
 overrides = scenarios[5][1];
+scheduleOverride = { id: ctrl, plan: scenarios[5][2] };
 await page.setViewportSize({ width: 390, height: 1600 });
 await page.goto(carportUrl);
 await shot("11-smartphone-laedt");
