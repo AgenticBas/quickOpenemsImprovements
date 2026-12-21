@@ -58,6 +58,11 @@ export class ManagedConsumptionChartComponent extends ScheduleChartComponent {
         ];
     }
 
+    /** Managed consumption is never negative: avoids a -1 to 1 axis while the consumer is off */
+    protected override getLeftAxisBounds(): Partial<{ min: number; max: number }> {
+        return { min: 0 };
+    }
+
     protected override getTooltipLabelCallback(): (item: TooltipItem<"line">) => string {
         return (item) => Converter.IF_NUMBER(item.parsed.y, (value) => Converter.POWER_IN_KILO_WATT_AS_KW(value));
     }
