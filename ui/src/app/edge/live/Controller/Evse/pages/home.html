@@ -18,10 +18,14 @@
       </ion-row>
     </ion-grid>
     @if (chargePointComponent !== null) {
-      <oe-modal-line class="ion-padding-horizontal" [name]="'EVSE_SINGLE.HOME.POWER' | translate" [converter]="Converter.POWER_IN_WATT" [channelAddress]="chargePointComponent.id + '/ActivePower'" [lineStyle]="HEADER_STYLE"> </oe-modal-line>
+      <div class="ion-padding-horizontal">
+        <oe-modal-line [name]="'EVSE_SINGLE.HOME.POWER' | translate" [converter]="Converter.POWER_IN_WATT" [channelAddress]="chargePointComponent.id + '/ActivePower'" [lineStyle]="HEADER_STYLE"> </oe-modal-line>
+      </div>
     }
     <powerChart class="ion-padding" [refresh]="true" [component]="component" [edge]="edge" [showOnlyChargePower]="true"></powerChart>
-    <oe-modal-line class="ion-padding-horizontal" [name]="'GENERAL.MODE' | translate" [converter]="CONVERT_TO_ACTUAL_MODE_LABEL" [channelAddress]="component.id + '/ActualMode'" [lineStyle]="HEADER_STYLE"> </oe-modal-line>
+    <div class="ion-padding-horizontal">
+      <oe-modal-line [name]="'GENERAL.MODE' | translate" [converter]="CONVERT_TO_ACTUAL_MODE_LABEL" [channelAddress]="component.id + '/ActualMode'" [lineStyle]="HEADER_STYLE"> </oe-modal-line>
+    </div>
     @if (modeSchedule !== null) {
       <oe-evse-schedule-mode-chart class="ion-padding" [refresh]="false" [data]="modeSchedule" [edge]="edge" [componentId]="component.id"></oe-evse-schedule-mode-chart>
     } @else {
