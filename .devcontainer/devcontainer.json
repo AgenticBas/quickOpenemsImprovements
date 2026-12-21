@@ -5,6 +5,10 @@
 		"context": ".",
 		"dockerfile": "Dockerfile"
 	},
+	// UI preview: Edge simulator (with simulated EVSE charge points) + UI on port 4200, login password "admin"
+	"containerEnv": { "LANG": "C.UTF-8" },
+	"postCreateCommand": "cd ui && npm ci && cd .. && ./gradlew buildEdge -x test",
+	"postStartCommand": "setsid nohup tools/preview/start-edge.sh > /tmp/edge.log 2>&1 & cd ui && setsid nohup ng serve --host 0.0.0.0 --allowed-hosts --build-target app:build:openems,openems-edge-docker --proxy-config ../tools/preview/proxy.conf.json > /tmp/ui.log 2>&1 &",
 	"forwardPorts": [4200, 8080, 8079, 8081, 8082, 8084, 8085],
 	"portsAttributes": {
 		"4200": {
