@@ -59,14 +59,22 @@ export abstract class EvseChargepoint {
     }
 
     /**
-     * Gets the url of the status icon, showing if a vehicle is connected and how many phases are active.
+     * Gets the url of the theme specific status icon, showing if a vehicle is connected and how many phases are active.
      *
      * @param isConnected True if a vehicle is connected
      * @param activePhases The number of phases currently charging
-     * @returns The url of the matching svg icon
+     * @param iconFolder The folder holding the status icons of the current theme
+     * @returns The url of the matching svg icon, null if the theme provides no status icons
      */
-    public getStatusIconUrl(isConnected: boolean, activePhases: 0 | 1 | 2 | 3): string {
-        const baseUrl: string = "assets/img/icon/evse/" + this.deviceType;
+    public getStatusIconUrl(
+        isConnected: boolean,
+        activePhases: 0 | 1 | 2 | 3,
+        iconFolder: string | null = environment.images.EVSE.STATUS_ICONS,
+    ): string | null {
+        if (iconFolder === null) {
+            return null;
+        }
+        const baseUrl: string = iconFolder + this.deviceType;
         if (isConnected === false) {
             return baseUrl + "-not-connected.svg";
         }

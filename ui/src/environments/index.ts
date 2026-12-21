@@ -104,6 +104,8 @@ export interface Environment {
             readonly VOLTIE: string | null;
             readonly ALFEN: string | null;
             readonly SIMULATOR: string | null;
+            /** Folder with theme specific status icons, e.g. "wallbox-3-phase.svg"; null if not available */
+            readonly STATUS_ICONS: string | null;
         };
         readonly LOGO: {
             readonly DARK: string | null;

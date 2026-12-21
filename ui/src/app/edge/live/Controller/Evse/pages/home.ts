@@ -100,7 +100,7 @@ export class ModalComponent extends AbstractModal {
             return;
         }
 
-        this.img = this.evseChargepoint.img.url != null ? this.evseChargepoint.img : this.getStatusIcon(false, 0);
+        this.img = this.getStatusIcon(false, 0) ?? this.evseChargepoint.img;
         const userService = this.injector.get(UserService);
 
         this.payloadFactory = new EvsePayloadFactory(this.edge, userService);
@@ -134,8 +134,7 @@ export class ModalComponent extends AbstractModal {
         this.stateColor = ModalComponent.getStateColor(state);
 
         const chargePoint: EvseChargepoint | null = this.evseChargepoint;
-        if (chargePoint == null || chargePoint.img.url != null) {
-            // Prefer the product picture, if one exists
+        if (chargePoint == null) {
             return;
         }
 
@@ -146,7 +145,10 @@ export class ModalComponent extends AbstractModal {
                 ModalComponent.MIN_PHASE_CURRENT,
         ).length as 0 | 1 | 2 | 3;
         const statusIcon: OeImageComponent["img"] = this.getStatusIcon(isConnected, activePhases);
-        if (this.img?.url !== statusIcon?.url || this.img?.color !== statusIcon?.color) {
+        if (statusIcon === null) {
+            return;
+        }
+        if (this.img?.url !== statusIcon.url || this.img?.color !== statusIcon.color) {
             this.img = statusIcon;
         }
     }
@@ -163,11 +165,16 @@ export class ModalComponent extends AbstractModal {
     }
 
     private getStatusIcon(isConnected: boolean, activePhases: 0 | 1 | 2 | 3): OeImageComponent["img"] {
-        if (this.evseChargepoint == null) {
+        if (this.evseChargepoint == null || this.evseChargepoint.img.url != null) {
+            // Prefer the product picture, if one exists
+            return null;
+        }
+        const url: string | null = this.evseChargepoint.getStatusIconUrl(isConnected, activePhases);
+        if (url === null) {
             return null;
         }
         return {
-            url: this.evseChargepoint.getStatusIconUrl(isConnected, activePhases),
+            url: url,
             width: 70,
             color: "var(--ion-color-" + this.stateColor + ")",
         };

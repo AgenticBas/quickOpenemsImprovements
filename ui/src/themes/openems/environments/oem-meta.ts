@@ -81,6 +81,7 @@ export const OemMeta: BaseMeta = {
             VOLTIE: null,
             ALFEN: null,
             SIMULATOR: "assets/img/product_pictures/Evse.ChargePoint.Simulator.webp",
+            STATUS_ICONS: null,
         },
         LOGO: {
             DARK: null,
