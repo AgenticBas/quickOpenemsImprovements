@@ -15,6 +15,7 @@ import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, ChartConstants, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
+import { environment } from "src/environments";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
 import { EvseScheduleModeChartComponent } from "./forecast/chart/evse-schedule-mode-chart";
@@ -23,11 +24,6 @@ import { ScheduleChartComponent } from "./forecast/chart/schedule.chart";
 import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
 import { EvseStatusHeaderComponent, EvseStatusView } from "./status-header";
 
-/**
- * First level of the EVSE single controller.
- *
- * Follows the shared consumer layout: now (state, context, hint), timeline, power with chart, mode with chart, details.
- */
 @Component({
     selector: "oe-controller-evse-single-home",
     templateUrl: "../../../../../shared/components/formly/formly-field-modal/template.html",
@@ -37,8 +33,7 @@ import { EvseStatusHeaderComponent, EvseStatusView } from "./status-header";
     imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
 })
 export class EvseSingleHomeComponent extends AbstractFormlyComponent {
-    /** Minimum current in [mA] on a phase to be shown as active */
-    private static readonly MIN_PHASE_CURRENT: number = 1000;
+    private static readonly MIN_PHASE_CURRENT_MA: number = 1000;
     private static readonly LARGE = { name: { fontSize: "large" }, value: { fontSize: "large" } };
 
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
@@ -60,18 +55,19 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
     private chargePoint: EvseChargepoint | null = null;
 
     private static getStateColor(state: number | null): string {
+        const State = ControllerEvseSingleShared.StateMachine;
         switch (state) {
-            case ControllerEvseSingleShared.StateMachine.CHARGING:
-            case ControllerEvseSingleShared.StateMachine.CHARGE_RESUMING:
+            case State.CHARGING:
+            case State.CHARGE_RESUMING:
                 return "success";
-            case ControllerEvseSingleShared.StateMachine.CHARGE_PAUSED:
-            case ControllerEvseSingleShared.StateMachine.CHARGE_DISABLED:
-            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_SINGLE_PHASE:
-            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_THREE_PHASE:
+            case State.CHARGE_PAUSED:
+            case State.CHARGE_DISABLED:
+            case State.PHASE_SWITCH_TO_SINGLE_PHASE:
+            case State.PHASE_SWITCH_TO_THREE_PHASE:
                 return "warning";
-            case ControllerEvseSingleShared.StateMachine.EV_CONNECTED:
-            case ControllerEvseSingleShared.StateMachine.FINISHED_EV_STOP:
-            case ControllerEvseSingleShared.StateMachine.FINISHED_ENERGY_SESSION_LIMIT:
+            case State.EV_CONNECTED:
+            case State.FINISHED_EV_STOP:
+            case State.FINISHED_ENERGY_SESSION_LIMIT:
                 return "primary";
             default:
                 return "medium";
@@ -79,10 +75,11 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
     }
 
     private static getSwitchingToPhases(state: number | null): 1 | 3 | null {
+        const State = ControllerEvseSingleShared.StateMachine;
         switch (state) {
-            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_SINGLE_PHASE:
+            case State.PHASE_SWITCH_TO_SINGLE_PHASE:
                 return 1;
-            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_THREE_PHASE:
+            case State.PHASE_SWITCH_TO_THREE_PHASE:
                 return 3;
             default:
                 return null;
@@ -133,18 +130,18 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         }
         const values = currentData.allComponents;
         const state: number | null = values[component.id + "/StateMachine"] ?? null;
-        const color = EvseSingleHomeComponent.getStateColor(state);
         const isConnected: boolean = state !== null && state >= ControllerEvseSingleShared.StateMachine.EV_CONNECTED;
         this.state = state;
         this.baseMode = values[component.id + "/_PropertyMode"] ?? null;
         const chargePointId = this.chargePoint?.component.id ?? null;
         const activePhases = ["CurrentL1", "CurrentL2", "CurrentL3"].filter(
-            (channelId) => (values[chargePointId + "/" + channelId] ?? 0) > EvseSingleHomeComponent.MIN_PHASE_CURRENT,
+            (channelId) =>
+                (values[chargePointId + "/" + channelId] ?? 0) > EvseSingleHomeComponent.MIN_PHASE_CURRENT_MA,
         ).length as 0 | 1 | 2 | 3;
 
         this.status.set({
             label: this.convertToStateLabel(state),
-            color: color,
+            color: EvseSingleHomeComponent.getStateColor(state),
             context: this.getContext(isConnected, activePhases, values[component.id + "/SessionEnergy"] ?? null),
             hint: ControllerEvseSingleShared.getHint(
                 this.translate,
@@ -253,7 +250,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         );
     }
 
-    /** Loads the 4 h history and 20 h forecast; an unavailable schedule only hides the related charts */
+    /** An unavailable schedule only hides the related charts */
     private async loadSchedule(edge: Edge, config: EdgeConfig): Promise<GetSchedule.Response> {
         const energyScheduler = new EnergyScheduler(config, edge);
         return energyScheduler
@@ -286,7 +283,6 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         return parts.length > 0 ? parts.join(" · ") : null;
     }
 
-    /** Product picture if one exists, else the theme status icon; null if neither exists */
     private getImage(
         isConnected: boolean,
         activePhases: 0 | 1 | 2 | 3,
@@ -299,11 +295,15 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         if (chargePoint.img !== null && chargePoint.img.url !== null) {
             return chargePoint.img;
         }
-        const url: string | null = chargePoint.getStatusIconUrl(isConnected, activePhases, switchingToPhases);
-        if (url === null) {
+        const iconFolder = environment.images.EVSE.STATUS_ICONS;
+        if (iconFolder === null) {
             return null;
         }
         // One neutral icon color: state colors would clash with the chart colors
-        return { url: url, width: 70, color: isConnected ? "var(--ion-color-primary)" : "var(--ion-color-medium)" };
+        return {
+            url: iconFolder + chargePoint.getStatusIconName(isConnected, activePhases, switchingToPhases),
+            width: 70,
+            color: isConnected ? "var(--ion-color-primary)" : "var(--ion-color-medium)",
+        };
     }
 }

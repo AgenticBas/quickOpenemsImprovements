@@ -4,23 +4,13 @@ import { OeImageComponent } from "src/app/shared/components/oe-img/oe-img";
 import { environment } from "src/environments";
 
 export type EvseStatusView = {
-    /** Translated state, e.g. "Charging" */
     label: string;
-    /** Ionic color of the state */
     color: string;
-    /** Short context below the state, e.g. "3 phases · 156 Wh" */
     context: string | null;
-    /** Explains why the current state differs from what the user may expect */
     hint: string | null;
-    /** Product picture or theme status icon; optional */
     img: OeImageComponent["img"] | null;
 };
 
-/**
- * "Now" block of the EVSE first level: optional image, colored state, context and hint.
- *
- * The status is passed as signal, because formly component lines only receive their inputs once.
- */
 @Component({
     selector: "oe-evse-status-header",
     standalone: true,
@@ -67,6 +57,7 @@ export type EvseStatusView = {
     `,
 })
 export class EvseStatusHeaderComponent {
+    /** Passed as signal, because formly component lines only receive their inputs once */
     public readonly status = input.required<Signal<EvseStatusView>>();
     protected readonly assistant = environment.icons.ASSISTANT;
 }
