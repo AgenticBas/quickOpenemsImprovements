@@ -23,11 +23,6 @@ import { ScheduleChartComponent } from "./forecast/chart/schedule.chart";
 import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
 import { EvseStatusHeaderComponent, EvseStatusView } from "./status-header";
 
-/**
- * First level of the EVSE single controller.
- *
- * Follows the shared consumer layout: now (state, context, hint), timeline, power with chart, mode with chart, details.
- */
 @Component({
     selector: "oe-controller-evse-single-home",
     templateUrl: "../../../../../shared/components/formly/formly-field-modal/template.html",
@@ -37,8 +32,7 @@ import { EvseStatusHeaderComponent, EvseStatusView } from "./status-header";
     imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
 })
 export class EvseSingleHomeComponent extends AbstractFormlyComponent {
-    /** Minimum current in [mA] on a phase to be shown as active */
-    private static readonly MIN_PHASE_CURRENT: number = 1000;
+    private static readonly MIN_PHASE_CURRENT_MA: number = 1000;
     private static readonly LARGE = { name: { fontSize: "large" }, value: { fontSize: "large" } };
 
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
@@ -138,7 +132,8 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         this.baseMode = values[component.id + "/_PropertyMode"] ?? null;
         const chargePointId = this.chargePoint?.component.id ?? null;
         const activePhases = ["CurrentL1", "CurrentL2", "CurrentL3"].filter(
-            (channelId) => (values[chargePointId + "/" + channelId] ?? 0) > EvseSingleHomeComponent.MIN_PHASE_CURRENT,
+            (channelId) =>
+                (values[chargePointId + "/" + channelId] ?? 0) > EvseSingleHomeComponent.MIN_PHASE_CURRENT_MA,
         ).length as 0 | 1 | 2 | 3;
 
         this.status.set({
@@ -244,7 +239,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         );
     }
 
-    /** Loads the 4 h history and 20 h forecast; an unavailable schedule only hides the related charts */
+    /** An unavailable schedule only hides the related charts */
     private async loadSchedule(edge: Edge, config: EdgeConfig): Promise<GetSchedule.Response> {
         const energyScheduler = new EnergyScheduler(config, edge);
         return energyScheduler
@@ -277,7 +272,6 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         return parts.length > 0 ? parts.join(" · ") : null;
     }
 
-    /** Product picture if one exists, else the theme status icon; null if neither exists */
     private getImage(
         isConnected: boolean,
         activePhases: 0 | 1 | 2 | 3,

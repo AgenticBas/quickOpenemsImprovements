@@ -23,7 +23,6 @@ export class SchedulePowerChartComponent extends AbstractHistoryChart implements
     @Input({ required: true }) public refresh!: boolean;
     @Input({ required: true }) public override edge!: Edge;
     @Input({ required: true }) public component!: EdgeConfig.Component;
-    /** Shows only the managed consumption, i.e. the charge power, without grid and production */
     public readonly showOnlyChargePower = input<boolean>(false);
 
     constructor(
