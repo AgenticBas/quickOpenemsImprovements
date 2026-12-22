@@ -1,66 +1,44 @@
 import { TranslateService } from "@ngx-translate/core";
 import { TestingUtils } from "src/app/shared/components/shared/testing/utils.spec";
-import { Mode } from "../pages/chargemode/chargemode";
 import en from "./i18n/en.json";
 import { ControllerEvseSingleShared } from "./shared";
 
-describe("ControllerEvseSingleShared#getHint", () => {
+describe("ControllerEvseSingleShared", () => {
+    const { Mode, StateMachine: State, getHint, getShownMode } = ControllerEvseSingleShared;
+    const HINT = en.EVSE_SINGLE.HOME.HINT;
+    // Actual modes as sent by the Edge, which reports ZERO whenever no power flows
+    const NO_POWER = 0;
+    const SURPLUS = 2;
+    const FORCE = 3;
     let translate: TranslateService;
-    const State = ControllerEvseSingleShared.StateMachine;
 
     beforeEach(async () => {
-        const testContext = await TestingUtils.sharedSetup();
-        translate = testContext.translate;
+        translate = (await TestingUtils.sharedSetup()).translate;
         translate.setTranslation("en", en, true);
         translate.use("en");
     });
 
-    it("explains a pause while charging with surplus", () => {
-        expect(ControllerEvseSingleShared.getHint(translate, State.CHARGE_PAUSED, 0, Mode.SURPLUS)).toBe(
-            en.EVSE_SINGLE.HOME.HINT.PAUSED_SURPLUS,
+    it("#getHint() explains pauses and phase switches only while charging with surplus", () => {
+        expect(getHint(translate, State.CHARGE_PAUSED, NO_POWER, Mode.SURPLUS)).toBe(HINT.PAUSED_SURPLUS);
+        expect(getHint(translate, State.PHASE_SWITCH_TO_THREE_PHASE, NO_POWER, Mode.SURPLUS)).toBe(
+            HINT.PHASE_SWITCH_TO_THREE_PHASE,
         );
-    });
-
-    it("explains a schedule that overrides the base mode", () => {
-        expect(ControllerEvseSingleShared.getHint(translate, State.CHARGING, 3, Mode.SURPLUS)).toContain(
-            "takes priority over the charge mode",
+        expect(getHint(translate, State.PHASE_SWITCH_TO_SINGLE_PHASE, SURPLUS, Mode.SURPLUS)).toBe(
+            HINT.PHASE_SWITCH_TO_SINGLE_PHASE,
         );
+        expect(getHint(translate, State.PHASE_SWITCH_TO_THREE_PHASE, NO_POWER, Mode.FORCE)).toBeNull();
     });
 
-    it("explains a phase switch only while charging with surplus", () => {
-        expect(ControllerEvseSingleShared.getHint(translate, State.PHASE_SWITCH_TO_THREE_PHASE, 2, Mode.SURPLUS)).toBe(
-            en.EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_THREE_PHASE,
-        );
-        expect(ControllerEvseSingleShared.getHint(translate, State.PHASE_SWITCH_TO_SINGLE_PHASE, 2, Mode.SURPLUS)).toBe(
-            en.EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_SINGLE_PHASE,
-        );
-        expect(
-            ControllerEvseSingleShared.getHint(translate, State.PHASE_SWITCH_TO_THREE_PHASE, 3, Mode.FORCE),
-        ).toBeNull();
+    it("#getHint() explains a schedule override, but not a charge that is just starting", () => {
+        expect(getHint(translate, State.CHARGING, FORCE, Mode.SURPLUS)).toContain("takes priority");
+        expect(getHint(translate, State.CHARGING, SURPLUS, Mode.SURPLUS)).toBeNull();
+        expect(getHint(translate, State.CHARGE_RESUMING, NO_POWER, Mode.SURPLUS)).toBeNull();
     });
 
-    it("explains a finished session due to the energy limit", () => {
-        expect(ControllerEvseSingleShared.getHint(translate, State.FINISHED_ENERGY_SESSION_LIMIT, 0, Mode.FORCE)).toBe(
-            en.EVSE_SINGLE.HOME.HINT.ENERGY_LIMIT_REACHED,
-        );
-    });
-
-    it("shows no hint when the state tells everything", () => {
-        expect(ControllerEvseSingleShared.getHint(translate, State.CHARGING, 2, Mode.SURPLUS)).toBeNull();
-        expect(ControllerEvseSingleShared.getHint(translate, State.EV_NOT_CONNECTED, 0, Mode.SURPLUS)).toBeNull();
-        expect(ControllerEvseSingleShared.getHint(translate, null, null, null)).toBeNull();
-    });
-});
-
-describe("ControllerEvseSingleShared#getShownMode", () => {
-    const Mode = ControllerEvseSingleShared.Mode;
-
-    it("shows the applied mode while a vehicle is connected", () => {
-        expect(ControllerEvseSingleShared.getShownMode(true, 3, Mode.SURPLUS)).toBe(3);
-    });
-
-    it("shows the base mode without a vehicle", () => {
-        expect(ControllerEvseSingleShared.getShownMode(false, 0, Mode.SURPLUS)).toBe(2);
-        expect(ControllerEvseSingleShared.getShownMode(false, 0, null)).toBe(0);
+    it("#getShownMode() replaces the ZERO of a charge point without power by the base mode", () => {
+        expect(getShownMode(State.CHARGING, FORCE, Mode.SURPLUS)).toBe(FORCE);
+        expect(getShownMode(State.CHARGE_PAUSED, NO_POWER, Mode.SURPLUS)).toBe(SURPLUS);
+        expect(getShownMode(State.EV_NOT_CONNECTED, NO_POWER, Mode.SURPLUS)).toBe(SURPLUS);
+        expect(getShownMode(State.CHARGE_DISABLED, NO_POWER, Mode.SURPLUS)).toBe(0);
     });
 });

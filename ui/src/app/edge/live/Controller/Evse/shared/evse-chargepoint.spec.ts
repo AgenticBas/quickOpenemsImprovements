@@ -43,12 +43,16 @@ describe("EvseChargepoint", () => {
     it("#getStatusIconUrl() picks the icon by device type, connection and active phases", () => {
         const folder = "assets/img/evse/";
         const keba = getEvseChargepoint("Evse.ChargePoint.Keba.UDP", {});
-        expect(keba?.getStatusIconUrl(false, 0, folder)).toBe("assets/img/evse/wallbox-not-connected.svg");
-        expect(keba?.getStatusIconUrl(true, 0, folder)).toBe("assets/img/evse/wallbox-connected.svg");
-        expect(keba?.getStatusIconUrl(true, 3, folder)).toBe("assets/img/evse/wallbox-3-phase.svg");
-        expect(keba?.getStatusIconUrl(true, 3, null)).toBeNull();
+        expect(keba?.getStatusIconUrl(false, 0, null, folder)).toBe("assets/img/evse/wallbox-not-connected.svg");
+        expect(keba?.getStatusIconUrl(true, 0, null, folder)).toBe("assets/img/evse/wallbox-connected.svg");
+        expect(keba?.getStatusIconUrl(true, 3, null, folder)).toBe("assets/img/evse/wallbox-3-phase.svg");
+        expect(keba?.getStatusIconUrl(true, 3, null, null)).toBeNull();
+        expect(keba?.getStatusIconUrl(true, 0, 3, folder)).toBe("assets/img/evse/wallbox-phase-switch-to-3.svg");
+        expect(keba?.getStatusIconUrl(false, 0, 1, folder)).toBe("assets/img/evse/wallbox-not-connected.svg");
 
         const alpitronic = getEvseChargepoint("Evse.ChargePoint.Alpitronic", {});
-        expect(alpitronic?.getStatusIconUrl(true, 1, folder)).toBe("assets/img/evse/charging-station-1-phase.svg");
+        expect(alpitronic?.getStatusIconUrl(true, 1, null, folder)).toBe(
+            "assets/img/evse/charging-station-1-phase.svg",
+        );
     });
 });

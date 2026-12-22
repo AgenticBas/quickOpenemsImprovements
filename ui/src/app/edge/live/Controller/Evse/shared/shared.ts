@@ -284,19 +284,22 @@ export namespace ControllerEvseSingleShared {
         actualMode: number | null,
         baseMode: Mode | null,
     ): string | null {
-        const isSurplusActive: boolean = actualMode === MODES.indexOf(Mode.SURPLUS);
+        const shownMode = getShownMode(state, actualMode, baseMode);
+        const isSurplus: boolean = shownMode === MODES.indexOf(Mode.SURPLUS);
         switch (state) {
             case StateMachine.CHARGE_PAUSED:
-                return baseMode === Mode.SURPLUS ? translate.instant("EVSE_SINGLE.HOME.HINT.PAUSED_SURPLUS") : null;
+                return isSurplus ? translate.instant("EVSE_SINGLE.HOME.HINT.PAUSED_SURPLUS") : null;
             case StateMachine.PHASE_SWITCH_TO_THREE_PHASE:
-                return isSurplusActive ? translate.instant("EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_THREE_PHASE") : null;
+                return isSurplus ? translate.instant("EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_THREE_PHASE") : null;
             case StateMachine.PHASE_SWITCH_TO_SINGLE_PHASE:
-                return isSurplusActive ? translate.instant("EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_SINGLE_PHASE") : null;
+                return isSurplus ? translate.instant("EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_SINGLE_PHASE") : null;
+            case StateMachine.FINISHED_EV_STOP:
+                return translate.instant("EVSE_SINGLE.HOME.HINT.EV_STOP");
             case StateMachine.FINISHED_ENERGY_SESSION_LIMIT:
                 return translate.instant("EVSE_SINGLE.HOME.HINT.ENERGY_LIMIT_REACHED");
             case StateMachine.CHARGING:
             case StateMachine.CHARGE_RESUMING:
-                return isScheduleOverride(actualMode, baseMode)
+                return isScheduleOverride(shownMode, baseMode)
                     ? translate.instant("EVSE_SINGLE.HOME.HINT.SCHEDULE_OVERRIDE", {
                           mode: CONVERT_TO_MODE_LABEL(translate)(baseMode),
                       })
@@ -353,29 +356,33 @@ export namespace ControllerEvseSingleShared {
     const MODES: Mode[] = [Mode.ZERO, Mode.MINIMUM, Mode.SURPLUS, Mode.FORCE];
 
     /**
-     * Gets the mode to show: without a vehicle the controller applies no mode, so the configured base mode is shown.
+     * Gets the mode to show.
      *
-     * @param isConnected True if a vehicle is connected
+     * The Edge reports the actual mode ZERO whenever no power flows, e.g. during a pause or a phase switch. It is only
+     * meant literally if charging is disabled; otherwise the configured base mode is shown.
+     *
+     * @param state The current {@link StateMachine} state
      * @param actualMode The currently applied mode, 0 to 3
      * @param baseMode The configured base mode
      * @returns The mode as index 0 to 3, null if unknown
      */
     export function getShownMode(
-        isConnected: boolean,
+        state: number | null,
         actualMode: number | null,
         baseMode: Mode | null,
     ): number | null {
-        if (isConnected === true || baseMode === null) {
+        const isWithoutPower: boolean = actualMode === MODES.indexOf(Mode.ZERO);
+        if (isWithoutPower === false || state === StateMachine.CHARGE_DISABLED || baseMode === null) {
             return actualMode;
         }
         return MODES.indexOf(baseMode);
     }
 
-    function isScheduleOverride(actualMode: number | null, baseMode: Mode | null): boolean {
-        if (actualMode === null || baseMode === null) {
+    function isScheduleOverride(shownMode: number | null, baseMode: Mode | null): boolean {
+        if (shownMode === null || baseMode === null) {
             return false;
         }
-        return actualMode !== MODES.indexOf(baseMode);
+        return shownMode !== MODES.indexOf(baseMode);
     }
 
     /**

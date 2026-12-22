@@ -15,12 +15,10 @@
             "WELCOME": "Fijn dat uw laadpunt erbij is! Hier ziet u kort hoe uw auto met zonnestroom laadt en hoe u laadtijden plant."
         },
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Actuele modus"
-            },
             "ENERGY_SINCE_START": "Energie sinds de laatste laadstart",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "Klaar: de gewenste hoeveelheid energie is geladen. Bij de volgende keer aansluiten begint een nieuwe laadsessie.",
+                "EV_STOP": "De auto neemt op dit moment geen stroom af. Misschien is de accu vol of volgt de auto zijn eigen laadschema. Zodra hij weer stroom wil, gaat het laden verder.",
                 "PAUSED_SURPLUS": "Op dit moment is de zonnestroom net niet genoeg voor het minimale laadvermogen. Zodra er weer genoeg PV-overschot is, gaat het laden vanzelf verder.",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Het PV-overschot is nu niet genoeg voor 3 fasen. Het laden gaat zo 1-fasig verder, zodat zoveel mogelijk zonnestroom in de auto gaat.",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Er is meer PV-overschot. Het laadpunt schakelt over naar 3 fasen en pauzeert daarvoor even.",
@@ -32,11 +30,10 @@
                 "CHARGE_PAUSED": "Laden gepauzeerd",
                 "CHARGE_RESUMING": "Laden wordt hervat",
                 "CHARGING": "Aan het laden",
-                "EV_CONNECTED": "EV aangesloten",
-                "EV_NOT_CONNECTED": "EV niet aangesloten",
-                "FINISHED_ENERGY_SESSION_LIMIT": "Laden beëindigd door energielimiet",
-                "FINISHED_EV_STOP": "Laden beëindigd door EV",
-                "LABEL": "Status",
+                "EV_CONNECTED": "Auto aangesloten",
+                "EV_NOT_CONNECTED": "Geen auto aangesloten",
+                "FINISHED_ENERGY_SESSION_LIMIT": "Laden beëindigd: energielimiet bereikt",
+                "FINISHED_EV_STOP": "Auto laadt momenteel niet",
                 "NOT_READY": "Niet gereed",
                 "PHASE_SWITCH": "Handmatige fase-omschakeling",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Omschakelen naar 1-fase",
