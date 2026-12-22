@@ -40,7 +40,7 @@
               @for (entry of f.props.options; track $index) {
                 @let line = entry.line;
 
-                <oe-formly-wrapper [class]="line.componentWrapperCssClass ?? ''" [attr.data-tutorial-id]="line.tourId">
+                <oe-formly-wrapper [class]="line.componentWrapperCssClass ?? ''" [attr.data-tutorial-id]="line.tourId" [style.display]="line.tourId != null ? 'block' : null">
                   @switch (line.type) {
                     @case ("advanced-electricity-meter-line") {
                       <oe-electricity-meter [component]="line.component"></oe-electricity-meter>
