@@ -1,9 +1,6 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Actuele modus"
-            },
             "ENERGY_SINCE_START": "Energie sinds de laatste laadstart",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "Klaar: de gewenste hoeveelheid energie is geladen. Bij de volgende keer aansluiten begint een nieuwe laadsessie.",
@@ -23,7 +20,6 @@
                 "EV_NOT_CONNECTED": "Geen auto aangesloten",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Laden beëindigd: energielimiet bereikt",
                 "FINISHED_EV_STOP": "Auto laadt momenteel niet",
-                "LABEL": "Status",
                 "NOT_READY": "Niet gereed",
                 "PHASE_SWITCH": "Handmatige fase-omschakeling",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Omschakelen naar 1-fase",

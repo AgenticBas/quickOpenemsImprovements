@@ -1,9 +1,6 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Dabartinis režimas"
-            },
             "ENERGY_SINCE_START": "Energija nuo paskutinio įkrovimo pradžios",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "Atlikta: norimas energijos kiekis įkrautas. Kitą kartą prijungus automobilį prasidės naujas įkrovimas.",
@@ -23,7 +20,6 @@
                 "EV_NOT_CONNECTED": "Automobilis neprijungtas",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Įkrovimas baigtas: pasiekta energijos riba",
                 "FINISHED_EV_STOP": "Automobilis šiuo metu nesikrauna",
-                "LABEL": "Būsena",
                 "NOT_READY": "Neparuošta",
                 "PHASE_SWITCH": "Rankinis fazių perjungimas",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Perjungti į vienfazį",

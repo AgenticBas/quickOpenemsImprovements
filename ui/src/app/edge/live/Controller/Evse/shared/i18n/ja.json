@@ -1,9 +1,6 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "現在のモード"
-            },
             "ENERGY_SINCE_START": "最後の充電開始からのエネルギー",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "完了：設定したエネルギー量の充電が終わりました。次回車両を接続すると新しい充電が始まります。",
@@ -23,7 +20,6 @@
                 "EV_NOT_CONNECTED": "車が接続されていません",
                 "FINISHED_ENERGY_SESSION_LIMIT": "充電完了：エネルギー上限に到達",
                 "FINISHED_EV_STOP": "車は現在充電していません",
-                "LABEL": "状態",
                 "NOT_READY": "準備未完了",
                 "PHASE_SWITCH": "手動フェーズ切替",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "単相へ切替",

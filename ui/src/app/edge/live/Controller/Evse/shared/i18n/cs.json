@@ -1,9 +1,6 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Aktivní režim"
-            },
             "ENERGY_SINCE_START": "Energie od začátku nabíjení",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "Hotovo: požadované množství energie je nabito. Při příštím připojení začne nové nabíjení.",
@@ -23,7 +20,6 @@
                 "EV_NOT_CONNECTED": "Žádné auto nepřipojeno",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Nabíjení ukončeno: dosažen limit energie",
                 "FINISHED_EV_STOP": "Auto právě nenabíjí",
-                "LABEL": "Stav",
                 "NOT_READY": "Nepřipraveno",
                 "PHASE_SWITCH": "Ruční přepínání fází",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Přepnutí na 1fázové",

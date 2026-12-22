@@ -1,9 +1,6 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Aktiver Modus"
-            },
             "ENERGY_SINCE_START": "Energie seit Ladebeginn",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "Geschafft: Die gewünschte Energiemenge ist geladen. Beim nächsten Anstecken beginnt ein neuer Ladevorgang.",
@@ -23,7 +20,6 @@
                 "EV_NOT_CONNECTED": "Kein Auto angesteckt",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Ladevorgang beendet: Energielimit erreicht",
                 "FINISHED_EV_STOP": "Auto lädt gerade nicht",
-                "LABEL": "Status",
                 "NOT_READY": "Nicht bereit",
                 "PHASE_SWITCH": "Manuelles Phasenwechseln",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Wechsel auf 1-phasig",

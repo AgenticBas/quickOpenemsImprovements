@@ -1,9 +1,6 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Faktiskt läge"
-            },
             "ENERGY_SINCE_START": "Energi sedan senaste laddningsstart",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "Klart: den önskade energimängden är laddad. Nästa gång ett fordon ansluts börjar en ny laddning.",
@@ -23,7 +20,6 @@
                 "EV_NOT_CONNECTED": "Ingen bil ansluten",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Laddningen avslutad: energigräns nådd",
                 "FINISHED_EV_STOP": "Bilen laddar inte just nu",
-                "LABEL": "Status",
                 "NOT_READY": "Inte redo",
                 "PHASE_SWITCH": "Manuell fasomkoppling",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Växla till enfas",

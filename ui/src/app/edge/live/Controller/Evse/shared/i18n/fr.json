@@ -1,9 +1,6 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Mode actuel"
-            },
             "ENERGY_SINCE_START": "Énergie depuis le dernier début de charge",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "C'est fait : la quantité d'énergie souhaitée a été chargée. Une nouvelle charge commence au prochain branchement.",
@@ -23,7 +20,6 @@
                 "EV_NOT_CONNECTED": "Aucune voiture branchée",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Charge terminée : limite d'énergie atteinte",
                 "FINISHED_EV_STOP": "La voiture ne charge pas",
-                "LABEL": "État",
                 "NOT_READY": "Pas prêt",
                 "PHASE_SWITCH": "Commutation de phases manuelle",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Passage en monophasé",
