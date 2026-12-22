@@ -1,12 +1,18 @@
 {
     "EVSE_SINGLE": {
         "GUIDE": {
-            "BASE_MODE": "Základní režim platí vždy, když není aktivní žádný časový plán.",
-            "ENERGY_LIMIT": "Po dosažení nastaveného množství energie nabíjení skončí. Při 0 kWh není žádný limit.",
-            "MODE": "Časová osa ukazuje, který režim kdy platí.",
-            "POWER": "Křivka ukazuje nabíjecí výkon za poslední hodiny a prognózu na další hodiny.",
-            "SCHEDULE": "Časový plán má po zvolenou dobu přednost před základním režimem, například pro rychlé nabíjení v noci.",
-            "STATUS": "Zde vidíte, co nabíjecí stanice právě dělá. Případné upozornění je uvedeno hned pod tím."
+            "BASE_MODE": "Základní režim platí, dokud není aktivní žádný časový plán. Přetok PV nabíjí jen solární energií, Rychlé nabíjení ihned co nejrychleji.",
+            "ENERGY_LIMIT": "Zde omezíte, kolik energie se do auta nabije během jednoho nabíjení. Po dosažení množství nabíjení skončí. Při dalším připojení se počítá znovu od nuly. Při 0 kWh není žádný limit.",
+            "MODE": "Vpravo nahoře je uvedeno, který režim právě platí. Na časové ose má každý režim vlastní barvu. Vidíte tak, kdy nabíjecí stanice režim změní.",
+            "PHASE_SWITCHING": "Zde určíte, zda se auto nabíjí jednofázově nebo třífázově. Pro jednu fázi stačí i málo solární energie.",
+            "POWER": "Vpravo nahoře je uvedeno, jakým výkonem se vaše auto právě nabíjí. Křivka ukazuje poslední hodiny, čárkovaně vidíte prognózu.",
+            "SCHEDULE": "Časový plán má přednost před základním režimem. Vytvoříte ho pomocí „Přidat“.",
+            "SCHEDULE_MANUAL": "Určíte, od kdy do kdy který režim platí.",
+            "SCHEDULE_SMART": "Zadáte, kolik energie má být v autě a do kdy. Zbytek naplánuje systém.",
+            "STATUS": "Zde vidíte, co nabíjecí stanice právě dělá, například zda nabíjí nebo má pauzu. Důvod pauzy najdete hned pod tím.",
+            "STORAGE_PRIORITY": "Zapněte, pokud má solární energie jít nejprve do úložiště a teprve potom do auta.",
+            "VEHICLES": "Zde zadáte své vozidlo, například jeho nabíjecí výkon, aby ho nabíjecí stanice nabíjela správně.",
+            "WELCOME": "Skvělé, že je vaše nabíjecí stanice zapojena! Zde se krátce dozvíte, jak se vaše auto nabíjí solární energií a jak naplánujete doby nabíjení."
         },
         "HOME": {
             "ACTUAL_MODE": {

@@ -6,6 +6,10 @@
         "FINISH": "Voltooien",
         "HANDBOOK_LINK": "Naar de handleiding",
         "NEXT": "Volgende",
+        "SUB_PAGES": {
+            "TEXT": "In dit gedeelte vindt u meer details: vooral instellingen en, afhankelijk van het apparaat, uitgebreide informatie.",
+            "TITLE": "Meer details"
+        },
         "WATCH_LATER": "Later bekijken"
     }
 }

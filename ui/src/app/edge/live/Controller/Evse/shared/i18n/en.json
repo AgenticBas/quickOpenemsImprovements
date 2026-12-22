@@ -1,12 +1,18 @@
 {
     "EVSE_SINGLE": {
         "GUIDE": {
-            "BASE_MODE": "The base mode applies whenever no schedule is active.",
-            "ENERGY_LIMIT": "Charging ends once the set amount of energy is reached. At 0 kWh there is no limit.",
-            "MODE": "The timeline shows which mode applies when.",
-            "POWER": "The curve shows the charging power of the last hours and the forecast for the next ones.",
-            "SCHEDULE": "A schedule overrides the base mode for the selected time, for example for fast charging at night.",
-            "STATUS": "This shows what the charge point is doing right now. If there is a hint about it, it is shown right below."
+            "BASE_MODE": "The base mode applies as long as no schedule is active. PV Surplus charges only with solar power, Fast Charging starts right away as fast as possible.",
+            "ENERGY_LIMIT": "Here you limit how much energy goes into the car per charging session. Charging ends once the amount is reached. It starts counting from zero the next time you plug in. At 0 kWh there is no limit.",
+            "MODE": "The top right shows which mode applies right now. Each mode has its own color in the timeline, so you can see when the charge point switches.",
+            "PHASE_SWITCHING": "Here you define whether your car charges with one or three phases. With one phase, a little solar power is already enough.",
+            "POWER": "The top right shows the power your car is charging with right now. The curve shows the last hours, the dashed line is the forecast.",
+            "SCHEDULE": "A schedule takes priority over the base mode. Use “Add” to create one.",
+            "SCHEDULE_MANUAL": "You define from when to when which mode applies.",
+            "SCHEDULE_SMART": "You specify how much energy the car should have by when. The system plans the rest.",
+            "STATUS": "This shows what the charge point is doing right now, for example whether it is charging or paused. The reason for a pause is shown right below.",
+            "STORAGE_PRIORITY": "Switch this on if solar power should go into the storage first and only then into the car.",
+            "VEHICLES": "Here you add your vehicle, for example with its charging power, so that the charge point can charge it properly.",
+            "WELCOME": "Great to have your charge point on board! Here is a quick look at how your car charges with solar power and how you plan charging times."
         },
         "HOME": {
             "ACTUAL_MODE": {

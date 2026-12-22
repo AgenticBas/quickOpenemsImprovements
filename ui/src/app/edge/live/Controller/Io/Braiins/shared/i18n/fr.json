@@ -1,10 +1,11 @@
 {
     "BRAIINS_SINGLE": {
         "GUIDE": {
-            "BASE_MODE": "Le mode de base s’applique toujours lorsqu’aucun planning n’est actif.",
-            "MODE": "La chronologie montre quand le mineur est allumé ou éteint.",
-            "POWER": "La courbe montre la puissance du mineur des dernières heures et la prévision pour les prochaines.",
-            "SCHEDULE": "Un planning est prioritaire sur le mode de base pendant la durée choisie."
+            "BASE_MODE": "Le mode de base s’applique tant qu’aucun planning n’est actif. Vous définissez ici si le mineur est alors allumé ou éteint.",
+            "MODE": "En haut à droite, vous voyez si le mineur est actuellement allumé ou éteint. La chronologie montre quand cela change.",
+            "POWER": "En haut à droite, vous voyez la puissance que consomme actuellement le mineur. La courbe montre les dernières heures, la ligne en pointillés la prévision.",
+            "SCHEDULE": "Un planning est prioritaire sur le mode de base. Avec « Ajouter », vous définissez de quand à quand le mineur est allumé ou éteint.",
+            "WELCOME": "Votre mineur est là ! Découvrez en bref comment l’allumer, l’éteindre et planifier des horaires fixes."
         },
         "MODE": {
             "ACTIVE_MODE": "Mode",

@@ -98,18 +98,39 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
             path: "/" + component.id,
             steps: [
                 {
+                    id: "welcome",
+                    version: "2027.1.0",
+                    title: Name.METER_ALIAS_OR_ID(component),
+                    text: this.translate.instant("BRAIINS_SINGLE.GUIDE.WELCOME"),
+                    position: "center",
+                },
+                {
                     id: "power",
                     version: "2027.1.0",
                     title: this.translate.instant("GENERAL.POWER"),
                     text: this.translate.instant("BRAIINS_SINGLE.GUIDE.POWER"),
-                    targets: [{ id: TutorialTargetId.BRAIINS_POWER }],
+                    targets: [
+                        { id: TutorialTargetId.BRAIINS_POWER },
+                        { id: TutorialTargetId.BRAIINS_POWER_VALUE, mergeWithPrevious: true },
+                    ],
                 },
                 {
                     id: "mode",
                     version: "2027.1.0",
                     title: this.translate.instant("BRAIINS_SINGLE.MODE.ACTIVE_MODE"),
                     text: this.translate.instant("BRAIINS_SINGLE.GUIDE.MODE"),
-                    targets: [{ id: TutorialTargetId.BRAIINS_MODE }],
+                    targets: [
+                        { id: TutorialTargetId.BRAIINS_MODE },
+                        { id: TutorialTargetId.BRAIINS_MODE_VALUE, mergeWithPrevious: true },
+                    ],
+                },
+                {
+                    id: "sub-pages",
+                    version: "2027.1.0",
+                    title: this.translate.instant("TOUR.SUB_PAGES.TITLE"),
+                    text: this.translate.instant("TOUR.SUB_PAGES.TEXT"),
+                    highlightSubPages: true,
+                    optional: true,
                 },
                 {
                     id: "base-mode",
@@ -155,6 +176,7 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
                 },
                 {
                     type: "channel-line",
+                    tourId: TutorialTargetId.BRAIINS_POWER_VALUE,
                     name: this.translate.instant("GENERAL.POWER"),
                     channel: new ChannelAddress(component.id, ControllerBraiinsShared.ACTIVE_POWER).toString(),
                     converter: Converter.POWER_IN_KILO_WATT,
@@ -177,6 +199,7 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
                 },
                 {
                     type: "channel-line",
+                    tourId: TutorialTargetId.BRAIINS_MODE_VALUE,
                     name: this.translate.instant("BRAIINS_SINGLE.MODE.ACTIVE_MODE"),
                     channel: new ChannelAddress(component.id, ControllerBraiinsShared.EFFECTIVE_MODE).toString(),
                     converter: ControllerBraiinsShared.CONVERT_TO_MODE_LABEL(this.translate),

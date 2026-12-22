@@ -6,6 +6,10 @@
         "FINISH": "Terminer",
         "HANDBOOK_LINK": "Ouvrir le manuel",
         "NEXT": "Suivant",
+        "SUB_PAGES": {
+            "TEXT": "Cette section contient plus de détails : surtout des réglages et, selon l’appareil, des informations détaillées.",
+            "TITLE": "Plus de détails"
+        },
         "WATCH_LATER": "Voir plus tard"
     }
 }

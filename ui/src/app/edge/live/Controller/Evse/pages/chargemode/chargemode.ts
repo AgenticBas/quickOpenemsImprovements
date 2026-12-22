@@ -102,6 +102,7 @@ export class ChargeModeComponent extends AbstractFormlyComponent<EvcsChargeModeV
             lines.push(
                 {
                     type: "toggle-line",
+                    tourId: TutorialTargetId.EVSE_STORAGE_PRIORITY,
                     name: translate.instant("EVSE_SINGLE.SETTINGS.STORAGE_PRIORITY"),
                     controlName: "surplusEssHasPriority",
                 },

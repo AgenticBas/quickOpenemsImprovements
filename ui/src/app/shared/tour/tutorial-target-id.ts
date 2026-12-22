@@ -32,11 +32,18 @@ export const TutorialTargetId = defineUniqueValues({
     CONSUMER_SCHEDULE: "consumer-schedule",
     EVSE_STATUS: "evse-status",
     EVSE_POWER: "evse-power",
+    EVSE_POWER_VALUE: "evse-power-value",
     EVSE_MODE: "evse-mode",
+    EVSE_MODE_VALUE: "evse-mode-value",
     EVSE_BASE_MODE: "evse-base-mode",
+    EVSE_STORAGE_PRIORITY: "evse-storage-priority",
+    EVSE_PHASE_SWITCHING: "evse-phase-switching",
     EVSE_ENERGY_LIMIT: "evse-energy-limit",
+    EVSE_ENERGY_LIMIT_VALUE: "evse-energy-limit-value",
     BRAIINS_POWER: "braiins-power",
+    BRAIINS_POWER_VALUE: "braiins-power-value",
     BRAIINS_MODE: "braiins-mode",
+    BRAIINS_MODE_VALUE: "braiins-mode-value",
     BRAIINS_BASE_MODE: "braiins-base-mode",
 });
 

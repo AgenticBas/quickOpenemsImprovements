@@ -50,6 +50,7 @@ export class EvseEnergyLimitComponent extends AbstractFormlyComponent {
         const lines: OeFormlyField[] = [
             {
                 type: "value-from-form-control-line",
+                tourId: TutorialTargetId.EVSE_ENERGY_LIMIT_VALUE,
                 name: translate.instant("EVSE_SINGLE.SETTINGS.ENERGY_LIMIT"),
                 controlName: "manualEnergySessionLimit",
                 converter: Converter.WATT_HOURS_IN_KILO_WATT_HOURS,

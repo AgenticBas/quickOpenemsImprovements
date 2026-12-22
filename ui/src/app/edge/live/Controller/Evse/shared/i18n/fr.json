@@ -1,12 +1,18 @@
 {
     "EVSE_SINGLE": {
         "GUIDE": {
-            "BASE_MODE": "Le mode de base s’applique toujours lorsqu’aucune planification n’est active.",
-            "ENERGY_LIMIT": "La charge s’arrête dès que la quantité d’énergie définie est atteinte. À 0 kWh, il n’y a pas de limite.",
-            "MODE": "La chronologie montre quel mode s’applique à quel moment.",
-            "POWER": "La courbe montre la puissance de charge des dernières heures et la prévision pour les prochaines.",
-            "SCHEDULE": "Une planification est prioritaire sur le mode de base pendant la durée choisie, par exemple pour une charge rapide la nuit.",
-            "STATUS": "Vous voyez ici ce que fait actuellement la borne de recharge. S’il y a une remarque à ce sujet, elle est affichée juste en dessous."
+            "BASE_MODE": "Le mode de base s’applique tant qu’aucune planification n’est active. Surplus photovoltaïque charge uniquement à l’énergie solaire, Charge rapide immédiatement et aussi vite que possible.",
+            "ENERGY_LIMIT": "Vous limitez ici la quantité d’énergie par session de charge. Une fois la quantité atteinte, la charge s’arrête. Au prochain branchement, le décompte repart de zéro. À 0 kWh, il n’y a pas de limite.",
+            "MODE": "En haut à droite, vous voyez quel mode s’applique actuellement. Dans la chronologie, chaque mode a sa propre couleur. Vous voyez ainsi quand la borne change de mode.",
+            "PHASE_SWITCHING": "Vous définissez ici si votre voiture se recharge en monophasé ou en triphasé. En monophasé, peu d’énergie solaire suffit déjà.",
+            "POWER": "En haut à droite, vous voyez à quelle puissance votre voiture se recharge actuellement. La courbe montre les dernières heures, la ligne en pointillés la prévision.",
+            "SCHEDULE": "Une planification est prioritaire sur le mode de base. Créez-la avec « Ajouter ».",
+            "SCHEDULE_MANUAL": "Vous définissez de quand à quand chaque mode s’applique.",
+            "SCHEDULE_SMART": "Vous indiquez combien d’énergie la voiture doit avoir et pour quand. Le système planifie le reste.",
+            "STATUS": "Vous voyez ici ce que fait actuellement la borne de recharge, par exemple si elle charge ou si elle est en pause. La raison d’une pause est affichée juste en dessous.",
+            "STORAGE_PRIORITY": "Activez cette option si l’énergie solaire doit d’abord aller dans le stockage, puis seulement dans la voiture.",
+            "VEHICLES": "Vous enregistrez ici votre véhicule, par exemple avec sa puissance de charge, pour que la borne le recharge correctement.",
+            "WELCOME": "Ravi que votre borne de recharge soit là ! Découvrez en bref comment votre voiture se recharge à l’énergie solaire et comment planifier les heures de charge."
         },
         "HOME": {
             "ACTUAL_MODE": {

@@ -13,12 +13,12 @@ import { Service } from "../service/service";
 import { UserService } from "../service/user.service";
 import { NAVIGATION_TOUR, NavigationTour, NavigationTourConfig } from "./navigation-tour";
 import { PageGuide } from "./page-guide";
-import { TourStep } from "./tour-step";
+import { TourStep, TourTarget } from "./tour-step";
 import { TourService } from "./tour.service";
 import { getActiveTourTarget } from "./tour.utils";
 import { TutorialTargetId } from "./tutorial-target-id";
 
-function createVisibleTarget(id: TutorialTargetId): HTMLElement {
+function createVisibleTarget(id: TourTarget["id"]): HTMLElement {
     const target = document.createElement("div");
     target.dataset.tutorialId = id;
     target.style.width = "10px";
@@ -681,6 +681,10 @@ describe("TourService", () => {
         const pageUrl = "/device/edge0/favorites/common/consumption/evse/ctrlEvseSingle0";
         const scheduleUrl = "/device/edge0/live/common/consumption/evse/ctrlEvseSingle0/schedule";
 
+        let scheduleEntry: HTMLElement;
+
+        afterEach(() => scheduleEntry.remove());
+
         beforeEach(() => {
             Object.assign(environment, { PAGE_GUIDE_AUTO_START: true });
             currentEdge = { id: "edge0" };
@@ -688,6 +692,8 @@ describe("TourService", () => {
             currentNode = NavigationTree.dummy();
             const schedule = NavigationTree.dummy();
             schedule.routerLink = { baseString: scheduleUrl };
+            schedule.tourId = "ctrlEvseSingle0-schedule";
+            scheduleEntry = createVisibleTarget("ctrlEvseSingle0-schedule");
             currentNode.children = [schedule];
             router.navigateByUrl.and.callFake(async (url) => {
                 currentUrl.set(url.toString());
@@ -769,10 +775,48 @@ describe("TourService", () => {
         });
 
         it("leaves out steps of sub pages the navigation does not offer", () => {
+            const hiddenSchedule = NavigationTree.dummy();
+            hiddenSchedule.routerLink = { baseString: scheduleUrl };
+            hiddenSchedule.showOrder = "HIDE";
             currentNode = NavigationTree.dummy();
+            currentNode.children = [hiddenSchedule];
             service.startPageGuide(PAGE_GUIDE);
 
             expect(service.stepCount()).toBe(1);
+        });
+
+        it("highlights the entry of a sub page only in the side menu", async () => {
+            const getTargetsOfSchedule = async () => {
+                currentUrl.set(pageUrl);
+                service.startPageGuide(PAGE_GUIDE);
+                await flushMicrotasks();
+                service.next();
+                await flushMicrotasks();
+                const targets = service.activeStep()?.targets?.length;
+                service.skip();
+                return targets;
+            };
+
+            navigationPosition.set("left");
+            expect(await getTargetsOfSchedule()).toBe(1);
+
+            navigationPosition.set("bottom");
+            expect(await getTargetsOfSchedule()).toBe(0);
+        });
+
+        it("highlights the entries of all sub pages together", async () => {
+            const [schedule] = currentNode!.children;
+            currentNode!.children = [schedule, schedule];
+            service.startPageGuide({
+                ...PAGE_GUIDE,
+                steps: [{ id: "sub-pages", version: "2027.1.0", highlightSubPages: true }],
+            });
+            await flushMicrotasks();
+
+            expect(service.activeStep()?.targets).toEqual([
+                { id: "ctrlEvseSingle0-schedule", mergeWithPrevious: false },
+                { id: "ctrlEvseSingle0-schedule", mergeWithPrevious: true },
+            ]);
         });
 
         it("is not available without the new navigation", () => {

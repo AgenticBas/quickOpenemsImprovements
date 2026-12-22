@@ -12,8 +12,8 @@ import { UserService } from "../service/user.service";
 import { Language } from "../type/language";
 import { DocsUtils } from "../utils/docs/docs.utils";
 import { NAVIGATION_TOUR, NavigationTour } from "./navigation-tour";
-import { PageGuide } from "./page-guide";
-import { TourStep } from "./tour-step";
+import { PageGuide, PageGuideStep } from "./page-guide";
+import { TourStep, TourTarget } from "./tour-step";
 import { getActiveTourTarget, getTourVersion } from "./tour.utils";
 
 /** Manages tour progress, target resolution, and completion state. */
@@ -120,8 +120,8 @@ export class TourService {
         this.activePageGuide = { id: guide.id, route };
         this.start(
             guide.steps
-                .map((step) => ({ ...step, route: step.route == null ? route : this.getSubPageRoute(step.route) }))
-                .filter((step): step is typeof step & { route: string } => step.route != null),
+                .map((step) => this.resolvePageGuideStep(step, route))
+                .filter((step): step is TourStep => step != null),
         );
     }
 
@@ -277,19 +277,41 @@ export class TourService {
     }
 
     /**
-     * Resolves a sub page of the current page via the navigation.
+     * Resolves a step of a page guide via the navigation.
      *
      * The navigation only offers sub pages available to the user and knows where they are located: below a favorite,
      * for example, they belong to the live view.
      *
-     * @param path End of the sub page's url, e.g. `/schedule`.
-     * @returns The route of the sub page, or `null` if the current page does not have it.
+     * @param step Step as provided by the page.
+     * @param pageRoute Route of the explained page.
+     * @returns The step to show, or `null` if the page does not have the explained sub pages.
      */
-    private getSubPageRoute(path: string): string | null {
-        const subPage = this.navigationService
-            .currentNode()
-            ?.children.find((child) => child.routerLink.baseString.endsWith(path));
-        return subPage == null ? null : this.getRouteBelowEdge(subPage.routerLink.baseString);
+    private resolvePageGuideStep(step: PageGuideStep, pageRoute: string): TourStep | null {
+        const subPages = this.navigationService.currentNode()?.children.filter((child) => child.showOrder !== "HIDE");
+
+        if (step.highlightSubPages === true) {
+            const targets = (subPages ?? []).map<TourTarget>((subPage, index) => ({
+                id: subPage.tourId as TourTarget["id"],
+                mergeWithPrevious: index > 0,
+            }));
+            return targets.length === 0 ? null : { ...step, route: pageRoute, targets };
+        }
+
+        const path = step.route;
+        if (path == null) {
+            return { ...step, route: pageRoute };
+        }
+
+        const subPage = subPages?.find((child) => child.routerLink.baseString.endsWith(path));
+        const route = subPage == null ? null : this.getRouteBelowEdge(subPage.routerLink.baseString);
+        if (subPage == null || route == null) {
+            return null;
+        }
+
+        // Smartphones do not show the entries of the sub pages next to them
+        const isEntryVisible = this.navigationService.position() === "left";
+        const entry: TourTarget[] = isEntryVisible ? [{ id: subPage.tourId as TourTarget["id"] }] : [];
+        return { ...step, route, targets: [...(step.targets ?? []), ...entry] };
     }
 
     private loadNavigationTour(): Promise<NavigationTour> {

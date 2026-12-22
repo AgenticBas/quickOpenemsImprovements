@@ -1,5 +1,10 @@
 import { TourStep } from "./tour-step";
 
+export interface PageGuideStep extends TourStep {
+    /** Highlights the navigation entries of all sub pages instead of {@link TourStep.targets}. */
+    highlightSubPages?: boolean;
+}
+
 /** Guide explaining a single page and its sub pages, e.g. of a consumer. */
 export interface PageGuide {
     /**
@@ -19,7 +24,7 @@ export interface PageGuide {
 
     /**
      * The ordered steps; the `route` of a step is the end of a sub page's URL, e.g. `/schedule`. Steps of sub pages the
-     * navigation does not offer are left out.
+     * navigation does not offer are left out. The side menu entry of the sub page is highlighted as well.
      */
-    readonly steps: TourStep[];
+    readonly steps: PageGuideStep[];
 }

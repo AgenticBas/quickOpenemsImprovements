@@ -164,6 +164,10 @@
     > :last-child {
         margin-bottom: 0;
     }
+
+    > p + ion-card-subtitle {
+        margin-top: 0.5rem;
+    }
 }
 
 // Presents the text as speech bubble of the theme avatar
