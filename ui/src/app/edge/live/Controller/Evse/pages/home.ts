@@ -54,18 +54,19 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
     private chargePoint: EvseChargepoint | null = null;
 
     private static getStateColor(state: number | null): string {
+        const State = ControllerEvseSingleShared.StateMachine;
         switch (state) {
-            case ControllerEvseSingleShared.StateMachine.CHARGING:
-            case ControllerEvseSingleShared.StateMachine.CHARGE_RESUMING:
+            case State.CHARGING:
+            case State.CHARGE_RESUMING:
                 return "success";
-            case ControllerEvseSingleShared.StateMachine.CHARGE_PAUSED:
-            case ControllerEvseSingleShared.StateMachine.CHARGE_DISABLED:
-            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_SINGLE_PHASE:
-            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_THREE_PHASE:
+            case State.CHARGE_PAUSED:
+            case State.CHARGE_DISABLED:
+            case State.PHASE_SWITCH_TO_SINGLE_PHASE:
+            case State.PHASE_SWITCH_TO_THREE_PHASE:
                 return "warning";
-            case ControllerEvseSingleShared.StateMachine.EV_CONNECTED:
-            case ControllerEvseSingleShared.StateMachine.FINISHED_EV_STOP:
-            case ControllerEvseSingleShared.StateMachine.FINISHED_ENERGY_SESSION_LIMIT:
+            case State.EV_CONNECTED:
+            case State.FINISHED_EV_STOP:
+            case State.FINISHED_ENERGY_SESSION_LIMIT:
                 return "primary";
             default:
                 return "medium";
@@ -73,10 +74,11 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
     }
 
     private static getSwitchingToPhases(state: number | null): 1 | 3 | null {
+        const State = ControllerEvseSingleShared.StateMachine;
         switch (state) {
-            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_SINGLE_PHASE:
+            case State.PHASE_SWITCH_TO_SINGLE_PHASE:
                 return 1;
-            case ControllerEvseSingleShared.StateMachine.PHASE_SWITCH_TO_THREE_PHASE:
+            case State.PHASE_SWITCH_TO_THREE_PHASE:
                 return 3;
             default:
                 return null;
@@ -127,7 +129,6 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         }
         const values = currentData.allComponents;
         const state: number | null = values[component.id + "/StateMachine"] ?? null;
-        const color = EvseSingleHomeComponent.getStateColor(state);
         const isConnected: boolean = state !== null && state >= ControllerEvseSingleShared.StateMachine.EV_CONNECTED;
         this.state = state;
         this.baseMode = values[component.id + "/_PropertyMode"] ?? null;
@@ -139,7 +140,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
 
         this.status.set({
             label: this.convertToStateLabel(state),
-            color: color,
+            color: EvseSingleHomeComponent.getStateColor(state),
             context: this.getContext(isConnected, activePhases, values[component.id + "/SessionEnergy"] ?? null),
             hint: ControllerEvseSingleShared.getHint(
                 this.translate,
