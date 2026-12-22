@@ -7,6 +7,7 @@
             "ENERGY_SINCE_START": "Énergie depuis le dernier début de charge",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "C'est fait : la quantité d'énergie souhaitée a été chargée. Une nouvelle charge commence au prochain branchement.",
+                "EV_STOP": "La voiture ne consomme pas d'électricité en ce moment. La batterie est peut-être pleine ou la voiture suit son propre plan de charge. Dès qu'elle en redemande, la charge reprend.",
                 "PAUSED_SURPLUS": "Pour le moment, l'énergie solaire ne suffit pas tout à fait pour la puissance de charge minimale. Dès qu'il y a de nouveau assez de surplus PV, la charge reprend d'elle-même.",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Le surplus PV ne suffit pas actuellement pour 3 phases. La charge continue dans un instant en monophasé, afin que le plus d'énergie solaire possible aille dans le véhicule.",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Il y a davantage de surplus PV. La borne passe en triphasé et fait une courte pause pour cela.",
@@ -21,7 +22,7 @@
                 "EV_CONNECTED": "Voiture branchée",
                 "EV_NOT_CONNECTED": "Aucune voiture branchée",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Charge terminée : limite d'énergie atteinte",
-                "FINISHED_EV_STOP": "Charge terminée par la voiture",
+                "FINISHED_EV_STOP": "La voiture ne charge pas",
                 "LABEL": "État",
                 "NOT_READY": "Pas prêt",
                 "PHASE_SWITCH": "Commutation de phases manuelle",

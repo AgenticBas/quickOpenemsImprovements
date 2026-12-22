@@ -292,6 +292,8 @@ export namespace ControllerEvseSingleShared {
                 return isSurplusActive ? translate.instant("EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_THREE_PHASE") : null;
             case StateMachine.PHASE_SWITCH_TO_SINGLE_PHASE:
                 return isSurplusActive ? translate.instant("EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_SINGLE_PHASE") : null;
+            case StateMachine.FINISHED_EV_STOP:
+                return translate.instant("EVSE_SINGLE.HOME.HINT.EV_STOP");
             case StateMachine.FINISHED_ENERGY_SESSION_LIMIT:
                 return translate.instant("EVSE_SINGLE.HOME.HINT.ENERGY_LIMIT_REACHED");
             case StateMachine.CHARGING:

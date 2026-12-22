@@ -45,6 +45,12 @@ describe("ControllerEvseSingleShared#getHint", () => {
         );
     });
 
+    it("explains that the car stopped charging", () => {
+        expect(ControllerEvseSingleShared.getHint(translate, State.FINISHED_EV_STOP, 2, Mode.SURPLUS)).toBe(
+            en.EVSE_SINGLE.HOME.HINT.EV_STOP,
+        );
+    });
+
     it("shows no hint when the state tells everything", () => {
         expect(ControllerEvseSingleShared.getHint(translate, State.CHARGING, 2, Mode.SURPLUS)).toBeNull();
         expect(ControllerEvseSingleShared.getHint(translate, State.EV_NOT_CONNECTED, 0, Mode.SURPLUS)).toBeNull();

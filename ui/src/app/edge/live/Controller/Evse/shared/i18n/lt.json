@@ -7,6 +7,7 @@
             "ENERGY_SINCE_START": "Energija nuo paskutinio įkrovimo pradžios",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "Atlikta: norimas energijos kiekis įkrautas. Kitą kartą prijungus automobilį prasidės naujas įkrovimas.",
+                "EV_STOP": "Automobilis šiuo metu neima elektros. Galbūt akumuliatorius pilnas arba automobilis laikosi savo įkrovimo plano. Kai tik jis vėl norės elektros, įkrovimas tęsis.",
                 "PAUSED_SURPLUS": "Šiuo metu saulės energijos šiek tiek trūksta minimaliai įkrovimo galiai. Kai tik vėl bus pakankamai FE pertekliaus, įkrovimas tęsis savaime.",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Šiuo metu FE pertekliaus nepakanka 3 fazėms. Netrukus įkrovimas tęsis 1 faze, kad į automobilį patektų kuo daugiau saulės energijos.",
                 "PHASE_SWITCH_TO_THREE_PHASE": "FE pertekliaus yra daugiau. Įkrovimo stotelė perjungia į 3 fazes ir tam trumpam sustoja.",
@@ -21,7 +22,7 @@
                 "EV_CONNECTED": "Automobilis prijungtas",
                 "EV_NOT_CONNECTED": "Automobilis neprijungtas",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Įkrovimas baigtas: pasiekta energijos riba",
-                "FINISHED_EV_STOP": "Įkrovimą baigė automobilis",
+                "FINISHED_EV_STOP": "Automobilis šiuo metu nesikrauna",
                 "LABEL": "Būsena",
                 "NOT_READY": "Neparuošta",
                 "PHASE_SWITCH": "Rankinis fazių perjungimas",

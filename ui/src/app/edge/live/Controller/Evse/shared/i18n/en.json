@@ -7,6 +7,7 @@
             "ENERGY_SINCE_START": "Energy since the last charge start",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "Done: the requested amount of energy has been charged. A new charging session starts the next time a vehicle is plugged in.",
+                "EV_STOP": "The car is not drawing any power right now. Maybe the battery is full or the car follows its own charging schedule. As soon as it wants power again, charging continues.",
                 "PAUSED_SURPLUS": "Right now the solar power is not quite enough for the minimum charging power. As soon as there is enough PV surplus again, charging continues by itself.",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "The PV surplus is currently not enough for 3 phases. Charging continues on 1 phase in a moment, so that as much solar power as possible goes into the vehicle.",
                 "PHASE_SWITCH_TO_THREE_PHASE": "There is more PV surplus. The charge point switches to 3 phases and pauses briefly for this.",
@@ -21,7 +22,7 @@
                 "EV_CONNECTED": "Car plugged in",
                 "EV_NOT_CONNECTED": "No car plugged in",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Charging finished: energy limit reached",
-                "FINISHED_EV_STOP": "Charging finished by the car",
+                "FINISHED_EV_STOP": "Car is not charging",
                 "LABEL": "State",
                 "NOT_READY": "Not ready",
                 "PHASE_SWITCH": "Manual Phaseswitch",

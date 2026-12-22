@@ -7,6 +7,7 @@
             "ENERGY_SINCE_START": "Energie od začátku nabíjení",
             "HINT": {
                 "ENERGY_LIMIT_REACHED": "Hotovo: požadované množství energie je nabito. Při příštím připojení začne nové nabíjení.",
+                "EV_STOP": "Auto momentálně neodebírá žádný proud. Možná je baterie plná nebo auto sleduje vlastní plán nabíjení. Jakmile bude chtít znovu proud, nabíjení bude pokračovat.",
                 "PAUSED_SURPLUS": "Solární energie teď úplně nestačí na minimální nabíjecí výkon. Jakmile bude opět dost přebytku z FV, nabíjení samo pokračuje.",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Přebytek z FV teď nestačí na 3 fáze. Nabíjení za chvíli pokračuje jednofázově, aby do vozidla šlo co nejvíce solární energie.",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Přebytku z FV je více. Nabíjecí stanice přepíná na 3 fáze a na chvíli se kvůli tomu zastaví.",
@@ -21,7 +22,7 @@
                 "EV_CONNECTED": "Auto připojeno",
                 "EV_NOT_CONNECTED": "Žádné auto nepřipojeno",
                 "FINISHED_ENERGY_SESSION_LIMIT": "Nabíjení ukončeno: dosažen limit energie",
-                "FINISHED_EV_STOP": "Nabíjení ukončeno autem",
+                "FINISHED_EV_STOP": "Auto právě nenabíjí",
                 "LABEL": "Stav",
                 "NOT_READY": "Nepřipraveno",
                 "PHASE_SWITCH": "Ruční přepínání fází",
