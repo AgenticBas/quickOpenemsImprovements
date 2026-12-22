@@ -15,13 +15,13 @@ import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, ChartConstants, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
-import { PageGuide } from "src/app/shared/tour/page-guide";
 import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
 import { EvseScheduleModeChartComponent } from "./forecast/chart/evse-schedule-mode-chart";
 import { SchedulePowerChartComponent } from "./forecast/chart/power.chart";
 import { ScheduleChartComponent } from "./forecast/chart/schedule.chart";
+import { getEvseGuide } from "./guide";
 import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
 import { EvseStatusHeaderComponent, EvseStatusView } from "./status-header";
 
@@ -103,7 +103,11 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         return {
             title: component.alias,
             lines: this.getLines(component, edge, schedule),
-            guide: this.getGuide(component, edge),
+            guide: getEvseGuide(
+                this.translate,
+                component,
+                new EvsePayloadFactory(edge, this.userService).areSmartEventsSupported(),
+            ),
             component,
             edge,
         };
@@ -244,126 +248,6 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
             },
         );
         return lines;
-    }
-
-    /** Explains this page and the sub pages that change how the vehicle is charged */
-    private getGuide(component: EdgeConfig.Component, edge: Edge): PageGuide {
-        const areSmartEventsSupported = new EvsePayloadFactory(edge, this.userService).areSmartEventsSupported();
-
-        return {
-            id: "evse",
-            path: "/evse/" + component.id,
-            steps: [
-                {
-                    id: "welcome",
-                    version: "2027.1.0",
-                    title: component.alias,
-                    text: this.translate.instant("EVSE_SINGLE.GUIDE.WELCOME"),
-                    position: "center",
-                },
-                {
-                    id: "status",
-                    version: "2027.1.0",
-                    title: this.translate.instant("GENERAL.STATUS"),
-                    text: this.translate.instant("EVSE_SINGLE.GUIDE.STATUS"),
-                    targets: [{ id: TutorialTargetId.EVSE_STATUS }],
-                },
-                {
-                    id: "power",
-                    version: "2027.1.0",
-                    title: this.translate.instant("GENERAL.POWER"),
-                    text: this.translate.instant("EVSE_SINGLE.GUIDE.POWER"),
-                    targets: [
-                        { id: TutorialTargetId.EVSE_POWER },
-                        { id: TutorialTargetId.EVSE_POWER_VALUE, mergeWithPrevious: true },
-                    ],
-                },
-                {
-                    id: "mode",
-                    version: "2027.1.0",
-                    title: this.translate.instant("GENERAL.MODE"),
-                    text: this.translate.instant("EVSE_SINGLE.GUIDE.MODE"),
-                    targets: [
-                        { id: TutorialTargetId.EVSE_MODE },
-                        { id: TutorialTargetId.EVSE_MODE_VALUE, mergeWithPrevious: true },
-                    ],
-                },
-                {
-                    id: "sub-pages",
-                    version: "2027.1.0",
-                    title: this.translate.instant("TOUR.SUB_PAGES.TITLE"),
-                    text: this.translate.instant("TOUR.SUB_PAGES.TEXT"),
-                    highlightSubPages: true,
-                    optional: true,
-                },
-                {
-                    id: "base-mode",
-                    version: "2027.1.0",
-                    title: this.translate.instant("EDGE.INDEX.WIDGETS.EVSE.CHARGE_MODE"),
-                    text: this.translate.instant("EVSE_SINGLE.GUIDE.BASE_MODE"),
-                    targets: [{ id: TutorialTargetId.EVSE_BASE_MODE }],
-                    route: "/charge-mode",
-                },
-                {
-                    id: "storage-priority",
-                    version: "2027.1.0",
-                    title: this.translate.instant("EVSE_SINGLE.SETTINGS.STORAGE_PRIORITY"),
-                    text: this.translate.instant("EVSE_SINGLE.GUIDE.STORAGE_PRIORITY"),
-                    targets: [{ id: TutorialTargetId.EVSE_STORAGE_PRIORITY }],
-                    route: "/charge-mode",
-                    optional: true,
-                },
-                {
-                    id: "schedule",
-                    version: "2027.1.0",
-                    title: this.translate.instant("EDGE.INDEX.WIDGETS.EVSE.SCHEDULE.SCHEDULE"),
-                    contentBlocks: [
-                        { text: this.translate.instant("EVSE_SINGLE.GUIDE.SCHEDULE") },
-                        {
-                            heading: this.translate.instant("EVSE_SINGLE.SCHEDULE.MANUAL_EVENTS.TITLE"),
-                            text: this.translate.instant("EVSE_SINGLE.GUIDE.SCHEDULE_MANUAL"),
-                        },
-                        ...(areSmartEventsSupported
-                            ? [
-                                  {
-                                      heading: this.translate.instant("EVSE_SINGLE.SCHEDULE.SMART_EVENTS.TITLE"),
-                                      text: this.translate.instant("EVSE_SINGLE.GUIDE.SCHEDULE_SMART"),
-                                  },
-                              ]
-                            : []),
-                    ],
-                    targets: [{ id: TutorialTargetId.CONSUMER_SCHEDULE }],
-                    route: "/schedule",
-                },
-                {
-                    id: "energy-limit",
-                    version: "2027.1.0",
-                    title: this.translate.instant("GENERAL.ENERGY_LIMIT"),
-                    text: this.translate.instant("EVSE_SINGLE.GUIDE.ENERGY_LIMIT"),
-                    targets: [
-                        { id: TutorialTargetId.EVSE_ENERGY_LIMIT },
-                        { id: TutorialTargetId.EVSE_ENERGY_LIMIT_VALUE, mergeWithPrevious: true },
-                    ],
-                    route: "/energy-limit",
-                },
-                {
-                    id: "phase-switching",
-                    version: "2027.1.0",
-                    title: this.translate.instant("EDGE.INDEX.WIDGETS.EVCS.PHASE_SWITCHING"),
-                    text: this.translate.instant("EVSE_SINGLE.GUIDE.PHASE_SWITCHING"),
-                    targets: [{ id: TutorialTargetId.EVSE_PHASE_SWITCHING }],
-                    route: "/phase-switching",
-                },
-                {
-                    id: "vehicles",
-                    version: "2027.1.0",
-                    title: this.translate.instant("EVSE_SINGLE.HOME.VEHICLES"),
-                    text: this.translate.instant("EVSE_SINGLE.GUIDE.VEHICLES"),
-                    targets: [{ id: `${component.id}-car` }],
-                    optional: true,
-                },
-            ],
-        };
     }
 
     private getChargePoint(component: EdgeConfig.Component): EvseChargepoint | null {

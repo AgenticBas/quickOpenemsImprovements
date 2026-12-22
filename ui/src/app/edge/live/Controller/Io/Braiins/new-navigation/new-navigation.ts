@@ -15,12 +15,12 @@ import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/s
 import { Unit } from "src/app/shared/components/stats/stats";
 import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
-import { PageGuide } from "src/app/shared/tour/page-guide";
 import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { TimeLineChartComponent } from "../../../../../../shared/components/chart/timeline-chart/timeline-chart";
 import { ControllerBraiinsShared } from "../shared/shared";
 import { ControllerBraiinsModeChartComponent } from "./chart/mode-chart";
+import { getBraiinsGuide } from "./guide";
 
 @Component({
     selector: "oe-controller-braiins-home",
@@ -56,7 +56,7 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
             },
             lines,
             // Without a schedule there are no charts to explain
-            guide: lines.length > 0 ? this.getGuide(component) : null,
+            guide: lines.length > 0 ? getBraiinsGuide(this.translate, component) : null,
             component,
             edge,
         };
@@ -89,67 +89,6 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
         return new FormGroup({
             mode: new FormControl(null),
         });
-    }
-
-    /** Explains this page and the sub pages that change how the miner runs */
-    private getGuide(component: EdgeConfig.Component): PageGuide {
-        return {
-            id: "braiins",
-            path: "/" + component.id,
-            steps: [
-                {
-                    id: "welcome",
-                    version: "2027.1.0",
-                    title: Name.METER_ALIAS_OR_ID(component),
-                    text: this.translate.instant("BRAIINS_SINGLE.GUIDE.WELCOME"),
-                    position: "center",
-                },
-                {
-                    id: "power",
-                    version: "2027.1.0",
-                    title: this.translate.instant("GENERAL.POWER"),
-                    text: this.translate.instant("BRAIINS_SINGLE.GUIDE.POWER"),
-                    targets: [
-                        { id: TutorialTargetId.BRAIINS_POWER },
-                        { id: TutorialTargetId.BRAIINS_POWER_VALUE, mergeWithPrevious: true },
-                    ],
-                },
-                {
-                    id: "mode",
-                    version: "2027.1.0",
-                    title: this.translate.instant("BRAIINS_SINGLE.MODE.ACTIVE_MODE"),
-                    text: this.translate.instant("BRAIINS_SINGLE.GUIDE.MODE"),
-                    targets: [
-                        { id: TutorialTargetId.BRAIINS_MODE },
-                        { id: TutorialTargetId.BRAIINS_MODE_VALUE, mergeWithPrevious: true },
-                    ],
-                },
-                {
-                    id: "sub-pages",
-                    version: "2027.1.0",
-                    title: this.translate.instant("TOUR.SUB_PAGES.TITLE"),
-                    text: this.translate.instant("TOUR.SUB_PAGES.TEXT"),
-                    highlightSubPages: true,
-                    optional: true,
-                },
-                {
-                    id: "base-mode",
-                    version: "2027.1.0",
-                    title: this.translate.instant("BRAIINS_SINGLE.MODE.LABEL"),
-                    text: this.translate.instant("BRAIINS_SINGLE.GUIDE.BASE_MODE"),
-                    targets: [{ id: TutorialTargetId.BRAIINS_BASE_MODE }],
-                    route: "/mode",
-                },
-                {
-                    id: "schedule",
-                    version: "2027.1.0",
-                    title: this.translate.instant("HEAT.SCHEDULE.SCHEDULE"),
-                    text: this.translate.instant("BRAIINS_SINGLE.GUIDE.SCHEDULE"),
-                    targets: [{ id: TutorialTargetId.CONSUMER_SCHEDULE }],
-                    route: "/schedule",
-                },
-            ],
-        };
     }
 
     private async getLines(
