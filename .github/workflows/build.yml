@@ -6,7 +6,12 @@ on:
     branches:
       - main
       - develop
-  
+
+# Cancel the build of an older push when a newer one arrives on the same pull request
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-java:
     runs-on: ubuntu-latest
