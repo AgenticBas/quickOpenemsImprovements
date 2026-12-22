@@ -84,7 +84,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
-          BRANCH: ${{ github.head_ref }}
         run: |
           # Store images on the orphan branch "ui-preview" so the comment can show them inline
           DIR="pr-$PR/${SHA::7}"
@@ -99,7 +98,6 @@ jobs:
           git add . && git commit --quiet -m "UI preview for #$PR ($SHA)" && git push --quiet origin ui-preview
 
           BODY="<!-- ui-preview -->"$'\n'"### UI-Vorschau für ${SHA::7}"$'\n\n'
-          BODY+="Live ansehen: [Codespace öffnen](https://codespaces.new/$GITHUB_REPOSITORY/tree/$BRANCH?quickstart=1) (Login-Passwort: \`admin\`)"$'\n\n'
           for f in "$DIR"/*.png; do
             BODY+="**$(basename "$f" .png)**"$'\n'"![$(basename "$f")](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/ui-preview/$f)"$'\n\n'
           done
