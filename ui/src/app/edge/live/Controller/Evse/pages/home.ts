@@ -128,7 +128,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         }
         const values = currentData.allComponents;
         const state: number | null = values[component.id + "/StateMachine"] ?? null;
-        const isConnected: boolean = state !== null && state >= ControllerEvseSingleShared.StateMachine.EV_CONNECTED;
+        const isConnected: boolean = ControllerEvseSingleShared.isVehicleConnected(state);
         this.state = state;
         this.baseMode = values[component.id + "/_PropertyMode"] ?? null;
         const chargePointId = this.chargePoint?.component.id ?? null;

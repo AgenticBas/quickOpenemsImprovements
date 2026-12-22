@@ -4,7 +4,7 @@ import en from "./i18n/en.json";
 import { ControllerEvseSingleShared } from "./shared";
 
 describe("ControllerEvseSingleShared", () => {
-    const { Mode, StateMachine: State, getHint, getShownMode } = ControllerEvseSingleShared;
+    const { Mode, StateMachine: State, getHint, getShownMode, isVehicleConnected } = ControllerEvseSingleShared;
     const HINT = en.EVSE_SINGLE.HOME.HINT;
     // Actual modes as sent by the Edge, which reports ZERO whenever no power flows
     const NO_POWER = 0;
@@ -40,5 +40,14 @@ describe("ControllerEvseSingleShared", () => {
         expect(getShownMode(State.CHARGE_PAUSED, NO_POWER, Mode.SURPLUS)).toBe(SURPLUS);
         expect(getShownMode(State.EV_NOT_CONNECTED, NO_POWER, Mode.SURPLUS)).toBe(SURPLUS);
         expect(getShownMode(State.CHARGE_DISABLED, NO_POWER, Mode.SURPLUS)).toBe(0);
+    });
+
+    it("#isVehicleConnected() is false only without a vehicle or a known state", () => {
+        expect(isVehicleConnected(State.EV_NOT_CONNECTED)).toBeFalse();
+        expect(isVehicleConnected(State.UNDEFINED)).toBeFalse();
+        expect(isVehicleConnected(null)).toBeFalse();
+        expect(isVehicleConnected(State.NOT_READY)).toBeTrue();
+        expect(isVehicleConnected(State.CHARGING)).toBeTrue();
+        expect(isVehicleConnected(State.PHASE_SWITCH_TO_SINGLE_PHASE)).toBeTrue();
     });
 });

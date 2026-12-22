@@ -378,6 +378,23 @@ export namespace ControllerEvseSingleShared {
         return MODES.indexOf(baseMode);
     }
 
+    /**
+     * Checks if a vehicle is plugged in.
+     *
+     * @param state The current {@link StateMachine} state
+     * @returns False only if no vehicle is connected or the state is unknown
+     */
+    export function isVehicleConnected(state: number | null): boolean {
+        switch (state) {
+            case null:
+            case StateMachine.UNDEFINED:
+            case StateMachine.EV_NOT_CONNECTED:
+                return false;
+            default:
+                return true;
+        }
+    }
+
     function isScheduleOverride(shownMode: number | null, baseMode: Mode | null): boolean {
         if (shownMode === null || baseMode === null) {
             return false;
