@@ -59,34 +59,28 @@ export abstract class EvseChargepoint {
     }
 
     /**
-     * Gets the url of the theme specific status icon, showing if a vehicle is connected and how many phases are active.
+     * Gets the file name of the theme specific status icon.
      *
      * @param isConnected True if a vehicle is connected
      * @param activePhases The number of phases currently charging
      * @param switchingToPhases The target number of phases while a phase switch is running, else null
-     * @param iconFolder The folder holding the status icons of the current theme
-     * @returns The url of the matching svg icon, null if the theme provides no status icons
+     * @returns The file name, e.g. "wallbox-3-phase.svg"
      */
-    public getStatusIconUrl(
+    public getStatusIconName(
         isConnected: boolean,
         activePhases: 0 | 1 | 2 | 3,
-        switchingToPhases: 1 | 3 | null = null,
-        iconFolder: string | null = environment.images.EVSE.STATUS_ICONS,
-    ): string | null {
-        if (iconFolder === null) {
-            return null;
-        }
-        const baseUrl: string = iconFolder + this.deviceType;
+        switchingToPhases: 1 | 3 | null,
+    ): string {
         if (isConnected === false) {
-            return baseUrl + "-not-connected.svg";
+            return `${this.deviceType}-not-connected.svg`;
         }
         if (switchingToPhases !== null) {
-            return baseUrl + "-phase-switch-to-" + switchingToPhases + ".svg";
+            return `${this.deviceType}-phase-switch-to-${switchingToPhases}.svg`;
         }
         if (activePhases === 0) {
-            return baseUrl + "-connected.svg";
+            return `${this.deviceType}-connected.svg`;
         }
-        return baseUrl + "-" + activePhases + "-phase.svg";
+        return `${this.deviceType}-${activePhases}-phase.svg`;
     }
 
     public abstract hasPhaseSwitchingAbility(): boolean;
