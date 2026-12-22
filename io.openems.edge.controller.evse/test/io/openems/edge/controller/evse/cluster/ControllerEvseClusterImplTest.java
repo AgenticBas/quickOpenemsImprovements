@@ -211,11 +211,17 @@ class ControllerEvseClusterImplTest {
 							assertEquals(Mode.FORCE, event.getMode());
 						}) //
 						.input(singleSut.chargePoint().id(), ElectricityMeter.ChannelId.ACTIVE_POWER, 1000) //
-						.output(single.id(), ControllerEvseSingle.ChannelId.ACTUAL_MODE, Mode.FORCE)) //
+						.output(single.id(), ControllerEvseSingle.ChannelId.ACTUAL_MODE, Mode.FORCE) //
+						.output(single.id(), ControllerEvseSingle.ChannelId.TARGET_MODE, Mode.FORCE)) //
+				.next(new TestCase("TargetMode is kept while no power flows") //
+						.input(singleSut.chargePoint().id(), ElectricityMeter.ChannelId.ACTIVE_POWER, 0) //
+						.output(single.id(), ControllerEvseSingle.ChannelId.ACTUAL_MODE, Mode.ZERO) //
+						.output(single.id(), ControllerEvseSingle.ChannelId.TARGET_MODE, Mode.FORCE)) //
 				.next(new TestCase() //
 						.onBeforeProcessImage(() -> sut.clock().leap(2, ChronoUnit.HOURS)) //
 						.input(singleSut.chargePoint().id(), ElectricityMeter.ChannelId.ACTIVE_POWER, 1000) //
-						.output(single.id(), ControllerEvseSingle.ChannelId.ACTUAL_MODE, Mode.ZERO)) //
+						.output(single.id(), ControllerEvseSingle.ChannelId.ACTUAL_MODE, Mode.ZERO) //
+						.output(single.id(), ControllerEvseSingle.ChannelId.TARGET_MODE, Mode.ZERO)) //
 				.deactivate();
 	}
 

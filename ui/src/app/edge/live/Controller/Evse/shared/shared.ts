@@ -15,6 +15,11 @@ export namespace ControllerEvseSingleShared {
         return edge.isVersionAtLeast("2026.9.1") && edge.roleIsAtLeast(Role.OWNER);
     }
 
+    /** The TargetMode channel holds the applicable mode, even while no power flows; older Edges only know ActualMode */
+    export function hasTargetMode(edge: Edge): boolean {
+        return edge.isVersionAtLeast("2027.1.0-SNAPSHOT");
+    }
+
     export function getNavigationTree(
         edge: Edge,
         translate: TranslateService,
@@ -274,17 +279,16 @@ export namespace ControllerEvseSingleShared {
      *
      * @param translate The translate service
      * @param state The current {@link StateMachine} state
-     * @param actualMode The currently applied mode, 0 to 3
+     * @param shownMode The mode shown to the user, 0 to 3
      * @param baseMode The configured base mode
      * @returns The translated hint, null if no hint is needed
      */
     export function getHint(
         translate: TranslateService,
         state: number | null,
-        actualMode: number | null,
+        shownMode: number | null,
         baseMode: Mode | null,
     ): string | null {
-        const shownMode = getShownMode(state, actualMode, baseMode);
         const isSurplus: boolean = shownMode === MODES.indexOf(Mode.SURPLUS);
         switch (state) {
             case StateMachine.CHARGE_PAUSED:
@@ -356,7 +360,7 @@ export namespace ControllerEvseSingleShared {
     const MODES: Mode[] = [Mode.ZERO, Mode.MINIMUM, Mode.SURPLUS, Mode.FORCE];
 
     /**
-     * Gets the mode to show.
+     * Gets the mode to show for Edges without TargetMode channel, see {@link hasTargetMode}.
      *
      * The Edge reports the actual mode ZERO whenever no power flows, e.g. during a pause or a phase switch. It is only
      * meant literally if charging is disabled; otherwise the configured base mode is shown.

@@ -24,6 +24,10 @@ public interface ControllerEvseSingle extends OpenemsComponent {
 		ACTUAL_MODE(Doc.of(Mode.values())//
 				.persistencePriority(HIGH)), //
 
+		TARGET_MODE(Doc.of(Mode.values())//
+				.text("Currently applicable Mode. Unlike ActualMode, it is kept while no power flows")//
+				.persistencePriority(HIGH)), //
+
 		SESSION_ENERGY(Doc.of(INTEGER)//
 				.unit(WATT_HOURS)//
 				.persistencePriority(HIGH)), //

@@ -56,6 +56,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
     private component: EdgeConfig.Component | null = null;
     private state: number | null = null;
     private baseMode: ControllerEvseSingleShared.Mode | null = null;
+    private hasTargetMode: boolean | null = null;
     private chargePoint: EvseChargepoint | null = null;
 
     private static getStateColor(state: number | null): string {
@@ -112,7 +113,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         const channelAddresses: ChannelAddress[] = [
             new ChannelAddress(component.id, "StateMachine"),
             new ChannelAddress(component.id, "SessionEnergy"),
-            new ChannelAddress(component.id, "ActualMode"),
+            this.getModeChannel(component),
             new ChannelAddress(component.id, "_PropertyMode"),
         ];
         if (chargePoint !== null) {
@@ -148,7 +149,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
             hint: ControllerEvseSingleShared.getHint(
                 this.translate,
                 state,
-                values[component.id + "/ActualMode"] ?? null,
+                this.getShownMode(values[this.getModeChannel(component).toString()] ?? null),
                 this.baseMode,
             ),
             img: this.getImage(isConnected, activePhases, EvseSingleHomeComponent.getSwitchingToPhases(state)),
@@ -210,11 +211,8 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
             {
                 type: "channel-line",
                 name: this.translate.instant("GENERAL.MODE"),
-                channel: new ChannelAddress(component.id, "ActualMode").toString(),
-                converter: (actualMode: number | null) =>
-                    this.convertToModeLabel(
-                        ControllerEvseSingleShared.getShownMode(this.state, actualMode, this.baseMode),
-                    ),
+                channel: this.getModeChannel(component).toString(),
+                converter: (mode: number | null) => this.convertToModeLabel(this.getShownMode(mode)),
                 style: EvseSingleHomeComponent.LARGE,
                 cssClass: "ion-padding-top",
             },
@@ -236,6 +234,17 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
             },
         );
         return lines;
+    }
+
+    private getModeChannel(component: EdgeConfig.Component): ChannelAddress {
+        this.hasTargetMode ??= ControllerEvseSingleShared.hasTargetMode(this.getEdge());
+        return new ChannelAddress(component.id, this.hasTargetMode ? "TargetMode" : "ActualMode");
+    }
+
+    private getShownMode(mode: number | null): number | null {
+        return this.hasTargetMode === true
+            ? mode
+            : ControllerEvseSingleShared.getShownMode(this.state, mode, this.baseMode);
     }
 
     private getChargePoint(component: EdgeConfig.Component): EvseChargepoint | null {
