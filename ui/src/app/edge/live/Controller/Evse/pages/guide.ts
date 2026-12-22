@@ -43,6 +43,8 @@ export function getEvseGuide(
                     { id: TutorialTargetId.EVSE_POWER },
                     { id: TutorialTargetId.EVSE_POWER_VALUE, mergeWithPrevious: true },
                 ],
+                // The chart is missing without energy scheduler data
+                optional: true,
             },
             {
                 id: "mode",

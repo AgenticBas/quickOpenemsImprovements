@@ -20,7 +20,6 @@ import { environment } from "src/environments";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
 import { EvseScheduleModeChartComponent } from "./forecast/chart/evse-schedule-mode-chart";
-import { SchedulePowerChartComponent } from "./forecast/chart/power.chart";
 import { ScheduleChartComponent } from "./forecast/chart/schedule.chart";
 import { getEvseGuide } from "./guide";
 import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
@@ -194,24 +193,20 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                 cssClass: "ion-padding-top",
             });
         }
-        const powerChart: OeFormlyField = hasSchedule
-            ? {
-                  type: "component-line",
-                  component: ManagedConsumptionChartComponent,
-                  inputs: {
-                      edge,
-                      refresh: false,
-                      data: schedule,
-                      componentId: component.id,
-                      color: ChartConstants.Colors.YELLOW,
-                  },
-              }
-            : {
-                  // Without energy scheduler data, keep the previous chart
-                  type: "component-line",
-                  component: SchedulePowerChartComponent,
-                  inputs: { edge, refresh: true, component, showOnlyChargePower: true },
-              };
+        if (hasSchedule) {
+            lines.push({
+                type: "component-line",
+                component: ManagedConsumptionChartComponent,
+                tourId: TutorialTargetId.EVSE_POWER,
+                inputs: {
+                    edge,
+                    refresh: false,
+                    data: schedule,
+                    componentId: component.id,
+                    color: ChartConstants.Colors.YELLOW,
+                },
+            });
+        }
         const modeChart: OeFormlyField = schedule.hasModeForEsh(component.id)
             ? {
                   type: "component-line",
@@ -224,7 +219,6 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                   inputs: { edge, refresh: true, component },
               };
         lines.push(
-            { ...powerChart, tourId: TutorialTargetId.EVSE_POWER },
             {
                 type: "channel-line",
                 tourId: TutorialTargetId.EVSE_MODE_VALUE,
