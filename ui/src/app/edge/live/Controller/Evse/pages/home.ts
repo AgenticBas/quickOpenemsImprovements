@@ -19,7 +19,6 @@ import { environment } from "src/environments";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
 import { EvseScheduleModeChartComponent } from "./forecast/chart/evse-schedule-mode-chart";
-import { SchedulePowerChartComponent } from "./forecast/chart/power.chart";
 import { ScheduleChartComponent } from "./forecast/chart/schedule.chart";
 import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
 import { EvseStatusHeaderComponent, EvseStatusView } from "./status-header";
@@ -185,25 +184,20 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                 cssClass: "ion-padding-top",
             });
         }
+        if (hasSchedule) {
+            lines.push({
+                type: "component-line",
+                component: ManagedConsumptionChartComponent,
+                inputs: {
+                    edge,
+                    refresh: false,
+                    data: schedule,
+                    componentId: component.id,
+                    color: ChartConstants.Colors.YELLOW,
+                },
+            });
+        }
         lines.push(
-            hasSchedule
-                ? {
-                      type: "component-line",
-                      component: ManagedConsumptionChartComponent,
-                      inputs: {
-                          edge,
-                          refresh: false,
-                          data: schedule,
-                          componentId: component.id,
-                          color: ChartConstants.Colors.YELLOW,
-                      },
-                  }
-                : {
-                      // Without energy scheduler data, keep the previous chart
-                      type: "component-line",
-                      component: SchedulePowerChartComponent,
-                      inputs: { edge, refresh: true, component, showOnlyChargePower: true },
-                  },
             {
                 type: "channel-line",
                 name: this.translate.instant("GENERAL.MODE"),
