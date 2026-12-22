@@ -15,11 +15,13 @@ import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, ChartConstants, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
+import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { environment } from "src/environments";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
 import { EvseScheduleModeChartComponent } from "./forecast/chart/evse-schedule-mode-chart";
 import { ScheduleChartComponent } from "./forecast/chart/schedule.chart";
+import { getEvseGuide } from "./guide";
 import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
 import { EvseStatusHeaderComponent, EvseStatusView } from "./status-header";
 
@@ -97,6 +99,11 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         return {
             title: component.alias,
             lines: this.getLines(component, edge, schedule),
+            guide: getEvseGuide(
+                this.translate,
+                component,
+                new EvsePayloadFactory(edge, this.userService).areSmartEventsSupported(),
+            ),
             component,
             edge,
         };
@@ -160,6 +167,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
             {
                 type: "component-line",
                 component: EvseStatusHeaderComponent,
+                tourId: TutorialTargetId.EVSE_STATUS,
                 inputs: { status: this.status.asReadonly() },
             },
         ];
@@ -177,6 +185,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         if (this.chargePoint !== null) {
             lines.push({
                 type: "channel-line",
+                tourId: TutorialTargetId.EVSE_POWER_VALUE,
                 name: this.translate.instant("EVSE_SINGLE.HOME.POWER"),
                 channel: new ChannelAddress(this.chargePoint.component.id, "ActivePower").toString(),
                 converter: Converter.POWER_IN_KILO_WATT,
@@ -188,6 +197,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
             lines.push({
                 type: "component-line",
                 component: ManagedConsumptionChartComponent,
+                tourId: TutorialTargetId.EVSE_POWER,
                 inputs: {
                     edge,
                     refresh: false,
@@ -197,9 +207,21 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                 },
             });
         }
+        const modeChart: OeFormlyField = schedule.hasModeForEsh(component.id)
+            ? {
+                  type: "component-line",
+                  component: EvseScheduleModeChartComponent,
+                  inputs: { edge, refresh: false, data: schedule, componentId: component.id },
+              }
+            : {
+                  type: "component-line",
+                  component: ScheduleChartComponent,
+                  inputs: { edge, refresh: true, component },
+              };
         lines.push(
             {
                 type: "channel-line",
+                tourId: TutorialTargetId.EVSE_MODE_VALUE,
                 name: this.translate.instant("GENERAL.MODE"),
                 channel: new ChannelAddress(component.id, "ActualMode").toString(),
                 converter: (actualMode: number | null) =>
@@ -209,17 +231,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                 style: EvseSingleHomeComponent.LARGE,
                 cssClass: "ion-padding-top",
             },
-            schedule.hasModeForEsh(component.id)
-                ? {
-                      type: "component-line",
-                      component: EvseScheduleModeChartComponent,
-                      inputs: { edge, refresh: false, data: schedule, componentId: component.id },
-                  }
-                : {
-                      type: "component-line",
-                      component: ScheduleChartComponent,
-                      inputs: { edge, refresh: true, component },
-                  },
+            { ...modeChart, tourId: TutorialTargetId.EVSE_MODE },
             {
                 type: "component-line",
                 component: OneTasksComponent,

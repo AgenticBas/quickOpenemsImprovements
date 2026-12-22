@@ -1,5 +1,19 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "De basismodus geldt zolang er geen tijdschema actief is. PV-overschot laadt alleen met zonnestroom, Snel laden direct zo snel mogelijk.",
+            "ENERGY_LIMIT": "Hier begrenst u hoeveel energie er per laadsessie in de auto gaat. Is de hoeveelheid bereikt, dan stopt het laden. Bij de volgende keer aansluiten begint de telling opnieuw. Bij 0 kWh is er geen limiet.",
+            "MODE": "Rechtsboven staat welke modus nu geldt. Op de tijdlijn heeft elke modus een eigen kleur. Zo ziet u wanneer het laadpunt wisselt.",
+            "PHASE_SWITCHING": "Hier bepaalt u of uw auto met één of drie fasen laadt. Met één fase is weinig zonnestroom al genoeg.",
+            "POWER": "Rechtsboven staat met welk vermogen uw auto nu laadt. De curve toont de afgelopen uren, de stippellijn is de prognose.",
+            "SCHEDULE": "Een tijdschema heeft voorrang op de basismodus. U maakt het aan via ‘Toevoegen’.",
+            "SCHEDULE_MANUAL": "U bepaalt van wanneer tot wanneer welke modus geldt.",
+            "SCHEDULE_SMART": "U geeft aan hoeveel energie de auto wanneer moet hebben. De rest plant het systeem.",
+            "STATUS": "Hier ziet u wat het laadpunt nu doet, bijvoorbeeld of het laadt of pauzeert. De reden voor een pauze staat er direct onder.",
+            "STORAGE_PRIORITY": "Zet dit aan als zonnestroom eerst naar de opslag en pas daarna naar de auto moet gaan.",
+            "VEHICLES": "Hier voegt u uw voertuig toe, bijvoorbeeld met het laadvermogen, zodat het laadpunt het goed laadt.",
+            "WELCOME": "Fijn dat uw laadpunt erbij is! Hier ziet u kort hoe uw auto met zonnestroom laadt en hoe u laadtijden plant."
+        },
         "HOME": {
             "ENERGY_SINCE_START": "Energie sinds de laatste laadstart",
             "HINT": {

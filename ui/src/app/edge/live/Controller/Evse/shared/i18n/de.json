@@ -1,5 +1,19 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Der Grundmodus gilt, solange kein Zeitplan aktiv ist. PV-Überschuss lädt nur mit Sonnenstrom, Schnellladen sofort so schnell wie möglich.",
+            "ENERGY_LIMIT": "Hier begrenzt du, wie viel Energie pro Ladevorgang ins Auto geht. Ist die Menge erreicht, endet die Ladung. Beim nächsten Anstecken zählt sie wieder von vorn. Bei 0 kWh gibt es kein Limit.",
+            "MODE": "Rechts oben steht, welcher Modus gerade gilt. Im Zeitstrahl hat jeder Modus eine eigene Farbe. So siehst du, wann die Wallbox wechselt.",
+            "PHASE_SWITCHING": "Hier legst du fest, ob dein Auto 1-phasig oder 3-phasig lädt. 1-phasig genügt schon wenig Sonnenstrom.",
+            "POWER": "Rechts oben steht, mit welcher Leistung dein Auto gerade lädt. Die Kurve zeigt die letzten Stunden, gestrichelt siehst du die Prognose.",
+            "SCHEDULE": "Ein Zeitplan hat Vorrang vor dem Grundmodus. Über „Hinzufügen“ legst du ihn an.",
+            "SCHEDULE_MANUAL": "Du legst fest, von wann bis wann welcher Modus gilt.",
+            "SCHEDULE_SMART": "Du gibst an, wie viel Energie bis wann im Auto sein soll. Den Rest plant das System.",
+            "STATUS": "Hier siehst du, was die Wallbox gerade macht, zum Beispiel ob sie lädt oder pausiert. Den Grund für eine Pause findest du direkt darunter.",
+            "STORAGE_PRIORITY": "Schalte das ein, wenn Sonnenstrom zuerst in den Speicher und erst danach ins Auto gehen soll.",
+            "VEHICLES": "Hier hinterlegst du dein Fahrzeug, zum Beispiel mit seiner Ladeleistung, damit die Wallbox passend lädt.",
+            "WELCOME": "Schön, dass deine Wallbox dabei ist! Hier erfährst du kurz, wie dein Auto mit Sonnenstrom lädt und wie du Ladezeiten planst."
+        },
         "HOME": {
             "ENERGY_SINCE_START": "Energie seit Ladebeginn",
             "HINT": {

@@ -2,9 +2,14 @@
     "TOUR": {
         "BACK": "Tillbaka",
         "CLOSE": "Stäng rundturen",
+        "EXPLAIN_PAGE": "Förklara sidan",
         "FINISH": "Klar",
         "HANDBOOK_LINK": "Öppna handboken",
         "NEXT": "Nästa",
+        "SUB_PAGES": {
+            "TEXT": "Här finns fler detaljer: främst inställningar och, beroende på enhet, även utförlig information.",
+            "TITLE": "Fler detaljer"
+        },
         "WATCH_LATER": "Visa senare"
     }
 }

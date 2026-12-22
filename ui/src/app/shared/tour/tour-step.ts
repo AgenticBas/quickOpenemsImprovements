@@ -3,11 +3,18 @@ import { TutorialTargetId } from "./tutorial-target-id";
 export type TourPosition = "top" | "right" | "bottom" | "left" | "center" | "auto";
 
 export interface TourTarget {
-    /** Value of the target element's `data-tutorial-id` attribute. */
-    id: TutorialTargetId;
+    /**
+     * Value of the target element's `data-tutorial-id` attribute.
+     *
+     * Navigation entries of a component use their navigation tree id, e.g. `ctrlEvseSingle0-schedule`.
+     */
+    id: TutorialTargetId | `${string}-${string}`;
 
     /** Optional selector for a descendant to highlight instead of the target element. */
     childSelector?: string;
+
+    /** Highlights the target together with the previous one, e.g. a chart and the value above it. */
+    mergeWithPrevious?: boolean;
 }
 
 export interface TourContentItem {

@@ -30,13 +30,14 @@ export enum UserSettings {
     IS_MY_FENECON_TEST_USER = "isMyFeneconTestUser",
     IS_SERVICE_USER = "isServiceUser",
     JSON_RPC_TEST = "jsonrpcTest",
+    PAGE_GUIDE_STATES = "pageGuideStates",
     SHOW_ASSISTANT = "showAssistant",
     THEME = "theme",
     TUTORIAL_STATE = "tutorialState",
     USE_NEW_UI = "useNewUI",
 }
 
-/** Stored result of the guided navigation tour. */
+/** Stored result of the guided navigation tour or of a page guide. */
 export interface TutorialState {
     state: "completed" | "skipped";
     /** UI version the tour was finished or dismissed with; steps of a newer version start the tour automatically again. */
@@ -51,6 +52,8 @@ export interface UserSettingsMap {
     isMyFeneconTestUser: boolean;
     isServiceUser: boolean;
     jsonrpcTest: string | number | boolean | string[];
+    /** Results of the page guides by guide id */
+    pageGuideStates: Record<string, TutorialState>;
     showAssistant: boolean;
     theme: string | number | boolean | string[];
     tutorialState: TutorialState;

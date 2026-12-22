@@ -8,6 +8,7 @@ import { DataService } from "src/app/shared/components/shared/dataservice";
 import { Name } from "src/app/shared/components/shared/name";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, ViewContext, } from "src/app/shared/components/shared/oe-formly-component";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service } from "src/app/shared/shared";
+import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { ControllerEvseSingleShared } from "../../shared/shared";
 
@@ -73,6 +74,7 @@ export class EvsePhaseSwitchingComponent extends AbstractFormlyComponent {
             {
                 type: "radio-buttons-from-form-control-line",
                 name: "phase-switching",
+                tourId: TutorialTargetId.EVSE_PHASE_SWITCHING,
                 controlName: EvsePhaseSwitchingComponent.formControlName, // propertyname
                 buttons: EvsePhaseSwitchingComponent.getPhaseSwitchingButtons(translate, edge),
             },

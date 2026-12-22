@@ -1,5 +1,12 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Základní režim platí, dokud není aktivní žádný časový plán. Zde určíte, zda je miner v té době zapnutý nebo vypnutý.",
+            "MODE": "Vpravo nahoře je uvedeno, zda je miner právě zapnutý nebo vypnutý. Časová osa ukazuje, kdy se to změní.",
+            "POWER": "Vpravo nahoře je uvedeno, jaký výkon miner právě odebírá. Křivka ukazuje poslední hodiny, čárkovaně vidíte prognózu.",
+            "SCHEDULE": "Časový plán má přednost před základním režimem. Pomocí „Přidat“ určíte, od kdy do kdy je miner zapnutý nebo vypnutý.",
+            "WELCOME": "Váš miner je zapojen! Zde se krátce dozvíte, jak ho zapnete a vypnete a jak naplánujete pevné doby provozu."
+        },
         "MODE": {
             "ACTIVE_MODE": "Režim",
             "LABEL": "Základní režim",

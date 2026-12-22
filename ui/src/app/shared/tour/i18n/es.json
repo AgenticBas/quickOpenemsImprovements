@@ -2,9 +2,14 @@
     "TOUR": {
         "BACK": "Atrás",
         "CLOSE": "Cerrar el recorrido",
+        "EXPLAIN_PAGE": "Explicar esta página",
         "FINISH": "Finalizar",
         "HANDBOOK_LINK": "Abrir el manual",
         "NEXT": "Siguiente",
+        "SUB_PAGES": {
+            "TEXT": "En esta sección hay más detalles: sobre todo ajustes y, según el dispositivo, también información detallada.",
+            "TITLE": "Más detalles"
+        },
         "WATCH_LATER": "Ver más tarde"
     }
 }

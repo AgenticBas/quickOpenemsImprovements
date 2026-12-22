@@ -2,9 +2,14 @@
     "TOUR": {
         "BACK": "Atgal",
         "CLOSE": "Uždaryti turą",
+        "EXPLAIN_PAGE": "Paaiškinti puslapį",
         "FINISH": "Baigti",
         "HANDBOOK_LINK": "Atidaryti vadovą",
         "NEXT": "Toliau",
+        "SUB_PAGES": {
+            "TEXT": "Šioje srityje rasite daugiau: daugiausia nustatymus, o priklausomai nuo įrenginio ir išsamią informaciją.",
+            "TITLE": "Daugiau informacijos"
+        },
         "WATCH_LATER": "Peržiūrėti vėliau"
     }
 }

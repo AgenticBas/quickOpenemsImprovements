@@ -1,5 +1,12 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Grundläget gäller så länge inget schema är aktivt. Här bestämmer du om minern då är på eller av.",
+            "MODE": "Uppe till höger visas om minern är på eller av just nu. Tidslinjen visar när det ändras.",
+            "POWER": "Uppe till höger visas hur mycket effekt minern använder just nu. Kurvan visar de senaste timmarna, den streckade linjen är prognosen.",
+            "SCHEDULE": "Ett schema har företräde framför grundläget. Via ”Lägg till” bestämmer du från när till när minern är på eller av.",
+            "WELCOME": "Din miner är på plats! Här får du kort veta hur du slår på och av den och planerar fasta drifttider."
+        },
         "MODE": {
             "ACTIVE_MODE": "Läge",
             "LABEL": "Grundläge",

@@ -2,9 +2,14 @@
     "TOUR": {
         "BACK": "Back",
         "CLOSE": "Close tour",
+        "EXPLAIN_PAGE": "Explain this page",
         "FINISH": "Finish",
         "HANDBOOK_LINK": "Open the handbook",
         "NEXT": "Next",
+        "SUB_PAGES": {
+            "TEXT": "This area holds more details: mostly settings and, depending on the device, in-depth information.",
+            "TITLE": "More details"
+        },
         "WATCH_LATER": "Watch later"
     }
 }

@@ -6,6 +6,7 @@ import { DataService } from "src/app/shared/components/shared/dataservice";
 import { Name } from "src/app/shared/components/shared/name";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, ViewContext, } from "src/app/shared/components/shared/oe-formly-component";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service, Websocket } from "src/app/shared/shared";
+import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { Role } from "src/app/shared/type/role";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { extractErrorMessage } from "src/app/shared/utils/error/error.utils";
@@ -66,6 +67,7 @@ export class ChargeModeComponent extends AbstractFormlyComponent<EvcsChargeModeV
                 type: "radio-buttons-from-form-control-line",
                 name: "phase-switching",
                 controlName: "mode", // propertyname
+                tourId: TutorialTargetId.EVSE_BASE_MODE,
                 buttons: [
                     {
                         name: translate.instant("EDGE.INDEX.WIDGETS.EVCS.ZERO"),
@@ -100,6 +102,7 @@ export class ChargeModeComponent extends AbstractFormlyComponent<EvcsChargeModeV
             lines.push(
                 {
                     type: "toggle-line",
+                    tourId: TutorialTargetId.EVSE_STORAGE_PRIORITY,
                     name: translate.instant("EVSE_SINGLE.SETTINGS.STORAGE_PRIORITY"),
                     controlName: "surplusEssHasPriority",
                 },

@@ -1,5 +1,12 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "De basismodus geldt zolang er geen planning actief is. Hier bepaalt u of de miner dan aan of uit is.",
+            "MODE": "Rechtsboven staat of de miner nu aan of uit is. De tijdlijn laat zien wanneer dat verandert.",
+            "POWER": "Rechtsboven staat hoeveel vermogen de miner nu verbruikt. De curve toont de afgelopen uren, de stippellijn is de prognose.",
+            "SCHEDULE": "Een planning heeft voorrang op de basismodus. Via ‘Toevoegen’ bepaalt u van wanneer tot wanneer de miner aan of uit is.",
+            "WELCOME": "Uw miner is erbij! Hier ziet u kort hoe u hem aan- en uitzet en vaste draaitijden plant."
+        },
         "MODE": {
             "ACTIVE_MODE": "Modus",
             "LABEL": "Basismodus",

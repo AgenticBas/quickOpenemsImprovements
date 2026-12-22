@@ -2,8 +2,9 @@ import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inje
 import { IonicModule } from "@ionic/angular";
 import { TranslatePipe } from "@ngx-translate/core";
 import { addIcons } from "ionicons";
+import { environment } from "src/environments";
 import { Service } from "../service/service";
-import { NAVIGATION_TOUR } from "./navigation-tour";
+import { NAVIGATION_TOUR, NavigationTourConfig } from "./navigation-tour";
 import { TourPosition, TourStep } from "./tour-step";
 import { TourService } from "./tour.service";
 import { IonicAccordionElement, IonicAccordionGroupElement, getActiveTourTarget, getBoundingRect, getOpenAccordionValues, getPaddedHighlightRects, getUntransformedSize, isFullyInViewport, selectTooltipPlacement, } from "./tour.utils";
@@ -34,8 +35,8 @@ export class TourOverlayComponent {
     private readonly tourService = inject(TourService);
     /** Smartphones show a smaller tooltip, so it leaves room for the targets on the small screen. */
     private readonly isSmartphone = inject(Service).getIsSmartphoneResolution();
-    /** Avatar of the theme tour presenting the step texts, if the theme provides one. */
-    private readonly avatar = inject(NAVIGATION_TOUR)?.avatar ?? null;
+    /** Avatar presenting the step texts: of the theme tour, else the assistant of the theme, if it provides one. */
+    private readonly avatar = inject(NAVIGATION_TOUR)?.avatar ?? TourOverlayComponent.getAssistantAvatar();
 
     private readonly highlightRects = signal<DOMRect[]>([]);
     private readonly viewportSize = signal({ width: window.innerWidth, height: window.innerHeight });
@@ -60,7 +61,7 @@ export class TourOverlayComponent {
     private tooltipResizeObserver: ResizeObserver | null = null;
     private observedTooltip: HTMLElement | null = null;
     // Pages often finish rendering after the step is shown (e.g. charts), so highlights follow target size changes
-    private readonly targetResizeObserver = new ResizeObserver(() => this.updatePosition());
+    private readonly targetResizeObserver = new ResizeObserver(() => this.followTarget());
     private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private inertElements: HTMLElement[] = [];
 
@@ -137,6 +138,11 @@ export class TourOverlayComponent {
     private get highlightPadding(): number {
         const viewport = this.viewportSize();
         return Math.min(viewport.width, viewport.height) * 0.005;
+    }
+
+    private static getAssistantAvatar(): NavigationTourConfig["avatar"] {
+        const assistant = environment.icons.ASSISTANT;
+        return assistant == null ? null : { name: "oe-assistant", src: assistant.ICON };
     }
 
     @HostListener("window:resize")
@@ -259,7 +265,15 @@ export class TourOverlayComponent {
             .filter((target): target is HTMLElement => target !== null);
 
         for (const target of targets) {
-            this.targetResizeObserver.observe(target);
+            // Content loading above the target moves it without changing its size, so its surroundings are observed, too
+            const page = target.closest("ion-content") ?? document.body;
+            for (
+                let parent = target.parentElement;
+                parent != null && page.contains(parent);
+                parent = parent.parentElement
+            ) {
+                Array.from(parent.children).forEach((child) => this.targetResizeObserver.observe(child));
+            }
         }
     }
 
@@ -334,6 +348,15 @@ export class TourOverlayComponent {
         primaryTarget.scrollIntoView({ behavior: "instant", block: "center", inline: "nearest" });
     }
 
+    /** Keeps the target in view and the highlight on it after the layout of the page changed. */
+    private followTarget(): void {
+        const target = this.getStepTarget();
+        if (target != null) {
+            this.scrollStepIntoView(target);
+        }
+        this.updatePosition();
+    }
+
     private getStepTarget(): HTMLElement | null {
         const step = this.tourService.activeStep();
         const target = step?.targets?.[0] ?? null;
@@ -364,6 +387,28 @@ export class TourOverlayComponent {
                     .filter((target): target is HTMLElement => target !== null),
             ),
         ];
+    }
+
+    /**
+     * Measures the areas to highlight, combining targets that belong together.
+     *
+     * @param step Active step.
+     * @returns Viewport rectangles of the highlights.
+     */
+    private getStepHighlightRects(step: TourStep): DOMRect[] {
+        return (step.targets ?? []).reduce<DOMRect[]>((rects, target) => {
+            const rect = getActiveTourTarget(target.id, {
+                childSelector: target.childSelector,
+            })?.getBoundingClientRect();
+            const previous = rects.at(-1);
+
+            if (rect == null) {
+                return rects;
+            }
+            return target.mergeWithPrevious === true && previous != null
+                ? [...rects.slice(0, -1), getBoundingRect([previous, rect])]
+                : [...rects, rect];
+        }, []);
     }
 
     private closeAllOpenedAccordions(): void {
@@ -512,9 +557,7 @@ export class TourOverlayComponent {
             return;
         }
 
-        this.highlightRects.set(
-            this.getStepHighlightTargets().map((highlightTarget) => highlightTarget.getBoundingClientRect()),
-        );
+        this.highlightRects.set(this.getStepHighlightRects(step));
 
         requestAnimationFrame(() => {
             this.calculateTooltipPosition(step.position ?? "auto", target.getBoundingClientRect());

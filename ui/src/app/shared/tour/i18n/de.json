@@ -2,9 +2,14 @@
     "TOUR": {
         "BACK": "Zurück",
         "CLOSE": "Tour schließen",
+        "EXPLAIN_PAGE": "Seite erklären",
         "FINISH": "Fertig",
         "HANDBOOK_LINK": "Zum Handbuch",
         "NEXT": "Weiter",
+        "SUB_PAGES": {
+            "TEXT": "In diesem Bereich findest du weitere Details: vor allem Einstellungen, je nach Gerät auch ausführliche Infos.",
+            "TITLE": "Weitere Details"
+        },
         "WATCH_LATER": "Später ansehen"
     }
 }

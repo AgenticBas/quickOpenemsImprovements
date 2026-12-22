@@ -2,9 +2,14 @@
     "TOUR": {
         "BACK": "戻る",
         "CLOSE": "ツアーを閉じる",
+        "EXPLAIN_PAGE": "このページの説明",
         "FINISH": "完了",
         "HANDBOOK_LINK": "マニュアルを開く",
         "NEXT": "次へ",
+        "SUB_PAGES": {
+            "TEXT": "ここには詳細があります。主に設定で、機器によっては詳しい情報も確認できます。",
+            "TITLE": "詳細"
+        },
         "WATCH_LATER": "後で見る"
     }
 }

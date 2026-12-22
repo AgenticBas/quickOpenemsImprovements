@@ -15,10 +15,12 @@ import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/s
 import { Unit } from "src/app/shared/components/stats/stats";
 import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
+import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { TimeLineChartComponent } from "../../../../../../shared/components/chart/timeline-chart/timeline-chart";
 import { ControllerBraiinsShared } from "../shared/shared";
 import { ControllerBraiinsModeChartComponent } from "./chart/mode-chart";
+import { getBraiinsGuide } from "./guide";
 
 @Component({
     selector: "oe-controller-braiins-home",
@@ -53,6 +55,8 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
                 size: "large",
             },
             lines,
+            // Without a schedule there are no charts to explain
+            guide: lines.length > 0 ? getBraiinsGuide(this.translate, component) : null,
             component,
             edge,
         };
@@ -111,6 +115,7 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
                 },
                 {
                     type: "channel-line",
+                    tourId: TutorialTargetId.BRAIINS_POWER_VALUE,
                     name: this.translate.instant("GENERAL.POWER"),
                     channel: new ChannelAddress(component.id, ControllerBraiinsShared.ACTIVE_POWER).toString(),
                     converter: Converter.POWER_IN_KILO_WATT,
@@ -123,6 +128,7 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
                 {
                     type: "component-line",
                     component: ManagedConsumptionChartComponent,
+                    tourId: TutorialTargetId.BRAIINS_POWER,
                     inputs: {
                         edge,
                         refresh: false,
@@ -132,6 +138,7 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
                 },
                 {
                     type: "channel-line",
+                    tourId: TutorialTargetId.BRAIINS_MODE_VALUE,
                     name: this.translate.instant("BRAIINS_SINGLE.MODE.ACTIVE_MODE"),
                     channel: new ChannelAddress(component.id, ControllerBraiinsShared.EFFECTIVE_MODE).toString(),
                     converter: ControllerBraiinsShared.CONVERT_TO_MODE_LABEL(this.translate),
@@ -144,6 +151,7 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
                 {
                     type: "component-line",
                     component: ControllerBraiinsModeChartComponent,
+                    tourId: TutorialTargetId.BRAIINS_MODE,
                     inputs: {
                         edge,
                         refresh: false,

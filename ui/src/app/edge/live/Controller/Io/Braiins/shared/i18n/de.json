@@ -1,5 +1,12 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Der Grundmodus gilt, solange kein Zeitplan aktiv ist. Hier legst du fest, ob der Miner dann an oder aus ist.",
+            "MODE": "Rechts oben steht, ob der Miner gerade an oder aus ist. Der Zeitstrahl zeigt, wann er wechselt.",
+            "POWER": "Rechts oben steht, wie viel Leistung der Miner gerade braucht. Die Kurve zeigt die letzten Stunden, gestrichelt siehst du die Prognose.",
+            "SCHEDULE": "Ein Zeitplan hat Vorrang vor dem Grundmodus. Über „Hinzufügen“ legst du fest, von wann bis wann der Miner an oder aus ist.",
+            "WELCOME": "Dein Miner ist mit an Bord! Hier erfährst du kurz, wie du ihn ein- und ausschaltest und feste Laufzeiten planst."
+        },
         "MODE": {
             "ACTIVE_MODE": "Modus",
             "LABEL": "Grundmodus",

@@ -1,5 +1,19 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Pagrindinis režimas galioja, kol nėra aktyvaus grafiko. „PV perteklius“ įkrauna tik saulės energija, „Greitas krovimas“ – iš karto kuo greičiau.",
+            "ENERGY_LIMIT": "Čia ribojate, kiek energijos automobilis gauna per vieną įkrovimą. Pasiekus kiekį, įkrovimas baigiamas. Kitą kartą prijungus, skaičiuojama iš naujo. Esant 0 kWh, ribos nėra.",
+            "MODE": "Viršuje dešinėje rodoma, kuris režimas galioja dabar. Laiko juostoje kiekvienas režimas turi savo spalvą, todėl matote, kada stotelė persijungs.",
+            "PHASE_SWITCHING": "Čia nustatote, ar automobilis įkraunamas viena, ar trimis fazėmis. Vienai fazei pakanka ir nedaug saulės energijos.",
+            "POWER": "Viršuje dešinėje rodoma, kokia galia automobilis įkraunamas dabar. Kreivė rodo pastarąsias valandas, punktyrinė linija – prognozę.",
+            "SCHEDULE": "Grafikas turi pirmenybę prieš pagrindinį režimą. Jį sukursite paspaudę „Pridėti“.",
+            "SCHEDULE_MANUAL": "Nustatote, nuo kada iki kada kuris režimas galioja.",
+            "SCHEDULE_SMART": "Nurodote, kiek energijos ir iki kada turi būti automobilyje. Visa kita suplanuoja sistema.",
+            "STATUS": "Čia matote, ką įkrovimo stotelė daro dabar, pavyzdžiui, ar ji įkrauna, ar pristabdyta. Pristabdymo priežastis rodoma iškart žemiau.",
+            "STORAGE_PRIORITY": "Įjunkite, jei saulės energija pirmiausia turi patekti į kaupiklį ir tik po to į automobilį.",
+            "VEHICLES": "Čia įvedate savo automobilį, pavyzdžiui, jo įkrovimo galią, kad stotelė jį įkrautų tinkamai.",
+            "WELCOME": "Puiku, kad jūsų įkrovimo stotelė jau čia! Trumpai sužinosite, kaip automobilis įkraunamas saulės energija ir kaip planuoti įkrovimo laiką."
+        },
         "HOME": {
             "ENERGY_SINCE_START": "Energija nuo paskutinio įkrovimo pradžios",
             "HINT": {

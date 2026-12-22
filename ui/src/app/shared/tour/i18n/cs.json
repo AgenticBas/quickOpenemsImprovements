@@ -2,9 +2,14 @@
     "TOUR": {
         "BACK": "Zpět",
         "CLOSE": "Zavřít prohlídku",
+        "EXPLAIN_PAGE": "Vysvětlit stránku",
         "FINISH": "Hotovo",
         "HANDBOOK_LINK": "Otevřít příručku",
         "NEXT": "Další",
+        "SUB_PAGES": {
+            "TEXT": "V této části najdete další podrobnosti: hlavně nastavení, podle zařízení i podrobné informace.",
+            "TITLE": "Další podrobnosti"
+        },
         "WATCH_LATER": "Zobrazit později"
     }
 }

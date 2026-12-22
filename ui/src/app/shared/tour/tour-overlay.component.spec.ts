@@ -218,6 +218,60 @@ describe("TourOverlayComponent", () => {
         expect(accordionGroup.value).toEqual(["user-open"]);
     });
 
+    it("follows a target that is moved by content loading above it", async () => {
+        const page = document.createElement("div");
+        page.style.cssText = "position: fixed; left: 0; top: 0";
+        const content = document.createElement("div");
+        const list = document.createElement("div");
+        const target = document.createElement("div");
+        target.dataset.tutorialId = TutorialTargetId.EVSE_POWER;
+        target.style.cssText = "width: 100px; height: 20px";
+        list.append(target);
+        page.append(content, list);
+        document.body.append(page);
+        addedElements.push(page);
+
+        activeStep.set({ id: "moved", version: "2027.1.0", targets: [{ id: TutorialTargetId.EVSE_POWER }] });
+        fixture.detectChanges();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        content.style.height = "100px";
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        fixture.detectChanges();
+
+        const highlight: HTMLElement = fixture.nativeElement.querySelector(".tour-highlight");
+        // The rendered position is animated, so check the final one
+        expect(parseFloat(highlight.style.top)).toBeGreaterThan(90);
+    });
+
+    it("highlights merged targets with a common frame", async () => {
+        for (const [id, top] of [
+            [TutorialTargetId.EVSE_POWER, 40],
+            [TutorialTargetId.EVSE_POWER_VALUE, 20],
+        ] as const) {
+            const target = document.createElement("div");
+            target.dataset.tutorialId = id;
+            target.style.cssText = `position: fixed; left: 10px; top: ${top}px; width: 100px; height: 20px`;
+            document.body.append(target);
+            addedElements.push(target);
+        }
+
+        activeStep.set({
+            id: "merged",
+            version: "2027.1.0",
+            targets: [
+                { id: TutorialTargetId.EVSE_POWER },
+                { id: TutorialTargetId.EVSE_POWER_VALUE, mergeWithPrevious: true },
+            ],
+        });
+        fixture.detectChanges();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        fixture.detectChanges();
+
+        const highlights = fixture.nativeElement.querySelectorAll(".tour-highlight");
+        expect(highlights.length).toBe(1);
+        expect(highlights[0].getBoundingClientRect().height).toBeGreaterThanOrEqual(40);
+    });
+
     it("shows the step counter from the second step on", () => {
         const isFirstStep = TestBed.inject(TourService).isFirstStep as ReturnType<typeof signal<boolean>>;
         const getCounter = (): HTMLElement | null =>

@@ -1,5 +1,12 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Pagrindinis režimas galioja, kol nėra aktyvaus grafiko. Čia nustatote, ar kasimo įrenginys tuo metu įjungtas, ar išjungtas.",
+            "MODE": "Viršuje dešinėje rodoma, ar kasimo įrenginys dabar įjungtas, ar išjungtas. Laiko juosta rodo, kada tai pasikeis.",
+            "POWER": "Viršuje dešinėje rodoma, kiek galios kasimo įrenginys naudoja dabar. Kreivė rodo pastarąsias valandas, punktyrinė linija – prognozę.",
+            "SCHEDULE": "Grafikas turi pirmenybę prieš pagrindinį režimą. Paspaudę „Pridėti“ nustatote, nuo kada iki kada kasimo įrenginys įjungtas arba išjungtas.",
+            "WELCOME": "Jūsų kasimo įrenginys jau čia! Trumpai sužinosite, kaip jį įjungti ir išjungti bei planuoti pastovų veikimo laiką."
+        },
         "MODE": {
             "ACTIVE_MODE": "Režimas",
             "LABEL": "Pagrindinis režimas",

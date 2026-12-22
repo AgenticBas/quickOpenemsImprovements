@@ -1,5 +1,12 @@
 {
     "BRAIINS_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "El modo básico se aplica mientras no haya ningún programa activo. Aquí se define si el minero está entonces encendido o apagado.",
+            "MODE": "Arriba a la derecha se indica si el minero está encendido o apagado. La línea de tiempo muestra cuándo cambia.",
+            "POWER": "Arriba a la derecha se indica cuánta potencia consume ahora el minero. La curva muestra las últimas horas y la línea discontinua, la previsión.",
+            "SCHEDULE": "Un programa tiene prioridad sobre el modo básico. Con «Añadir» se define desde cuándo y hasta cuándo está encendido o apagado el minero.",
+            "WELCOME": "¡Su minero ya está aquí! Le mostramos brevemente cómo encenderlo y apagarlo y cómo planificar horarios fijos."
+        },
         "MODE": {
             "ACTIVE_MODE": "Modo",
             "LABEL": "Modo básico",

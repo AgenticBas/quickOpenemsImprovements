@@ -1,5 +1,19 @@
 {
     "EVSE_SINGLE": {
+        "GUIDE": {
+            "BASE_MODE": "Grundläget gäller så länge inget schema är aktivt. PV-överskott laddar bara med solel, Snabbladdning direkt så snabbt som möjligt.",
+            "ENERGY_LIMIT": "Här begränsar du hur mycket energi bilen får per laddning. När mängden är nådd avslutas laddningen. Nästa gång du ansluter bilen börjar räkningen om. Vid 0 kWh finns ingen gräns.",
+            "MODE": "Uppe till höger visas vilket läge som gäller just nu. På tidslinjen har varje läge en egen färg. Så ser du när laddstationen byter läge.",
+            "PHASE_SWITCHING": "Här bestämmer du om bilen laddas med en eller tre faser. Med en fas räcker det med lite solel.",
+            "POWER": "Uppe till höger visas vilken effekt bilen laddas med just nu. Kurvan visar de senaste timmarna, den streckade linjen är prognosen.",
+            "SCHEDULE": "Ett schema har företräde framför grundläget. Du skapar det via ”Lägg till”.",
+            "SCHEDULE_MANUAL": "Du bestämmer från när till när vilket läge gäller.",
+            "SCHEDULE_SMART": "Du anger hur mycket energi bilen ska ha och till när. Resten planerar systemet.",
+            "STATUS": "Här ser du vad laddstationen gör just nu, till exempel om den laddar eller är pausad. Orsaken till en paus visas direkt under.",
+            "STORAGE_PRIORITY": "Slå på detta om solelen först ska gå till lagringen och först därefter till bilen.",
+            "VEHICLES": "Här lägger du in ditt fordon, till exempel med dess laddeffekt, så att laddstationen laddar det rätt.",
+            "WELCOME": "Kul att din laddstation är på plats! Här får du kort veta hur bilen laddas med solel och hur du planerar laddtider."
+        },
         "HOME": {
             "ENERGY_SINCE_START": "Energi sedan senaste laddningsstart",
             "HINT": {
