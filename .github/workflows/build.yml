@@ -6,7 +6,13 @@ on:
     branches:
       - main
       - develop
-  
+
+# Cancel the build of an older push when a newer one arrives on the same pull request.
+# Pushes to main and develop get a group of their own (run_id), so none of them is cancelled or has to wait.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build-java:
     runs-on: ubuntu-latest
