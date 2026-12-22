@@ -785,6 +785,19 @@ describe("TourService", () => {
             expect(service.stepCount()).toBe(1);
         });
 
+        it("does not affect the navigation tour if no step is left", async () => {
+            currentNode = NavigationTree.dummy();
+            service.startPageGuide({ ...PAGE_GUIDE, steps: PAGE_GUIDE.steps.slice(1) });
+            service.startNavigationTour();
+            await flushMicrotasks();
+            service.cancel();
+
+            expect(userService.updateUserSettingsWithProperty).toHaveBeenCalledOnceWith(UserSettings.TUTORIAL_STATE, {
+                state: "skipped",
+                uiVersion,
+            });
+        });
+
         it("highlights the entry of a sub page only in the side menu", async () => {
             const getTargetsOfSchedule = async () => {
                 currentUrl.set(pageUrl);

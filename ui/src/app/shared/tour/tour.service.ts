@@ -117,12 +117,15 @@ export class TourService {
             return;
         }
 
+        const steps = guide.steps
+            .map((step) => this.resolvePageGuideStep(step, route))
+            .filter((step): step is TourStep => step != null);
+        if (steps.length === 0) {
+            return;
+        }
+
         this.activePageGuide = { id: guide.id, route };
-        this.start(
-            guide.steps
-                .map((step) => this.resolvePageGuideStep(step, route))
-                .filter((step): step is TourStep => step != null),
-        );
+        this.start(steps);
     }
 
     /**
