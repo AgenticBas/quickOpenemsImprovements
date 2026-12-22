@@ -15,6 +15,7 @@ import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, ChartConstants, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
+import { environment } from "src/environments";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
 import { EvseScheduleModeChartComponent } from "./forecast/chart/evse-schedule-mode-chart";
@@ -284,11 +285,15 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         if (chargePoint.img !== null && chargePoint.img.url !== null) {
             return chargePoint.img;
         }
-        const url: string | null = chargePoint.getStatusIconUrl(isConnected, activePhases, switchingToPhases);
-        if (url === null) {
+        const iconFolder = environment.images.EVSE.STATUS_ICONS;
+        if (iconFolder === null) {
             return null;
         }
         // One neutral icon color: state colors would clash with the chart colors
-        return { url: url, width: 70, color: isConnected ? "var(--ion-color-primary)" : "var(--ion-color-medium)" };
+        return {
+            url: iconFolder + chargePoint.getStatusIconName(isConnected, activePhases, switchingToPhases),
+            width: 70,
+            color: isConnected ? "var(--ion-color-primary)" : "var(--ion-color-medium)",
+        };
     }
 }
