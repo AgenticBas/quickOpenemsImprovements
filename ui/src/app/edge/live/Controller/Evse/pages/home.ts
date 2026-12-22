@@ -287,7 +287,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         if (chargePoint === null) {
             return null;
         }
-        if (chargePoint.img.url != null) {
+        if (chargePoint.img !== null && chargePoint.img.url !== null) {
             return chargePoint.img;
         }
         const url: string | null = chargePoint.getStatusIconUrl(isConnected, activePhases, switchingToPhases);
