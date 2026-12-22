@@ -1,7 +1,7 @@
 // Takes screenshots of the OpenEMS UI for previews ("UI Preview" workflow).
 // Usage: node screenshots.mjs [baseUrl] [outDir]
 // Expects a running Edge simulator (start-edge.sh) and UI (ng serve with proxy.conf.json).
-import { chromium } from "playwright";
+import { chromium, devices } from "playwright";
 import { mkdirSync } from "node:fs";
 
 const baseUrl = process.argv[2] ?? "http://localhost:4200";
@@ -67,11 +67,14 @@ async function shot(name) {
 	console.log(`Saved ${outDir}/${name}.png`);
 }
 
-// Login: Edge accepts password "admin"
-await page.goto(`${baseUrl}/login`);
-await page.locator("input[type=password]").first().fill("admin");
-await page.locator("input[type=password]").first().press("Enter");
-await page.waitForURL(/\/device\/[^/]+\/live/, { timeout: 60_000 });
+// Edge accepts password "admin"
+async function login(page) {
+	await page.goto(`${baseUrl}/login`);
+	await page.locator("input[type=password]").first().fill("admin");
+	await page.locator("input[type=password]").first().press("Enter");
+	await page.waitForURL(/\/device\/[^/]+\/live/, { timeout: 60_000 });
+}
+await login(page);
 const liveUrl = page.url();
 await shot("01-live");
 
@@ -131,6 +134,9 @@ async function openCarport() {
 	if (page.url() !== carportUrl) {
 		// Reload sometimes ends on the live view: open the page via the navigation instead
 		await page.goto(liveUrl);
+		if (page.viewportSize().width < 500) {
+			await page.locator(`ion-tab-button:has-text("Favoriten") >> visible=true`).first().click();
+		}
 		await page.locator(`text="Wallbox Carport" >> visible=true`).first().click();
 	}
 }
@@ -145,7 +151,53 @@ for (const [name, values, plan] of scenarios) {
 overrides = scenarios[5][1];
 scheduleOverride = { id: ctrl, plan: scenarios[5][2] };
 await page.setViewportSize({ width: 390, height: 1600 });
-await page.goto(carportUrl);
+await openCarport();
 await shot("11-smartphone-laedt");
+
+// Guided tours of the consumer pages: all steps of a tour in one image
+async function shotTour(name, consumer, isSmartphone) {
+	const context = await browser.newContext({
+		...(isSmartphone ? devices["iPhone 13"] : {}),
+		viewport: isSmartphone ? { width: 390, height: 844 } : { width: 1280, height: 900 },
+		deviceScaleFactor: 1.5,
+		locale: "de-DE",
+	});
+	const tourPage = await context.newPage();
+	await login(tourPage);
+	if (isSmartphone) {
+		await tourPage.locator(`ion-tab-button:has-text("Favoriten") >> visible=true`).first().click();
+	}
+	await tourPage.locator(`text="${consumer}" >> visible=true`).first().click();
+	await tourPage.locator("oe-page-guide-button ion-button >> visible=true").first().click();
+
+	const steps = [];
+	const card = tourPage.locator("app-tour-overlay ion-card");
+	// Skipping a step whose target is missing takes up to 2 s
+	while (steps.length < 20 && (await card.waitFor({ timeout: 5000 }).then(() => true, () => false))) {
+		await tourPage.waitForTimeout(2500);
+		steps.push(`data:image/png;base64,${(await tourPage.screenshot()).toString("base64")}`);
+		await tourPage.locator(".tour-footer ion-button").last().click();
+		await tourPage.waitForTimeout(1000);
+	}
+	await context.close();
+	if (steps.length === 0) {
+		throw new Error(`Tour of "${consumer}" did not start`);
+	}
+
+	const columns = isSmartphone ? 4 : 3;
+	const sheet = await browser.newPage({ viewport: { width: isSmartphone ? 1240 : 1920, height: 100 }, deviceScaleFactor: 1.5 });
+	await sheet.setContent(
+		`<body style="margin:0;display:grid;gap:12px;background:#888;grid-template-columns:repeat(${columns},1fr)">` +
+			steps.map((src) => `<img src="${src}" style="width:100%;display:block">`).join(""),
+		{ waitUntil: "load" },
+	);
+	await sheet.screenshot({ path: `${outDir}/${name}.png`, fullPage: true });
+	await sheet.close();
+	console.log(`Saved ${outDir}/${name}.png (${steps.length} steps)`);
+}
+await shotTour("13-tour-wallbox-desktop", "Wallbox Carport", false);
+await shotTour("14-tour-wallbox-smartphone", "Wallbox Carport", true);
+await shotTour("15-tour-miner-desktop", "Bitcoin Miner", false);
+await shotTour("16-tour-miner-smartphone", "Bitcoin Miner", true);
 
 await browser.close();
