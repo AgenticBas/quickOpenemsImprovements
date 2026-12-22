@@ -85,6 +85,7 @@ for (const [i, name] of names.entries()) {
 
 // Use cases of "Wallbox Carport" the simulator does not reach by itself. State, mode and the
 // 4 h / 20 h schedule are set to match each other. Modes: 0 none, 1 minimum, 2 surplus, 3 force.
+// As on a real Edge, ActualMode is 0 whenever no power flows.
 const ctrl = "ctrlEvseSingle0";
 const cp = "evseChargePoint0";
 const phases = (l1, l2, l3) => ({ [`${cp}/CurrentL1`]: l1, [`${cp}/CurrentL2`]: l2, [`${cp}/CurrentL3`]: l3 });
@@ -97,19 +98,19 @@ const surplus = (state, actualMode, powerW) => ({
 const force = (state, powerW) => ({
 	[`${ctrl}/StateMachine`]: state,
 	[`${ctrl}/_PropertyMode`]: "FORCE",
-	[`${ctrl}/ActualMode`]: 3,
+	[`${ctrl}/ActualMode`]: powerW > 0 ? 3 : 0,
 	[`${cp}/ActivePower`]: powerW,
 });
 const between = (h, from, to) => h >= from && h < to;
 const scenarios = [
 	["04-nicht-gesteckt", { ...surplus(10, 0, 0), ...phases(0, 0, 0) }, () => ({ mode: 2, power: 0 })],
-	["05-gesteckt", { ...surplus(20, 2, 0), [`${ctrl}/SessionEnergy`]: 0, ...phases(0, 0, 0) },
+	["05-gesteckt", { ...surplus(20, 0, 0), [`${ctrl}/SessionEnergy`]: 0, ...phases(0, 0, 0) },
 		(h) => ({ mode: 2, power: between(h, 13, 17) ? 3700 : 0 })],
 	["06-laedt-1-phasig", { ...surplus(50, 2, 3680), ...phases(16000, 0, 0) },
 		(h) => ({ mode: 2, power: between(h, -1.5, 1.5) ? 3680 : 0 })],
-	["07-pausiert-ueberschuss", { ...surplus(40, 2, 0), ...phases(0, 0, 0) },
+	["07-pausiert-ueberschuss", { ...surplus(40, 0, 0), ...phases(0, 0, 0) },
 		(h) => ({ mode: 2, power: between(h, -3, -0.5) || between(h, 14, 18) ? 3700 : 0 })],
-	["08-phasenwechsel-3-phasig", { ...surplus(91, 2, 0), ...phases(0, 0, 0) },
+	["08-phasenwechsel-3-phasig", { ...surplus(91, 0, 0), ...phases(0, 0, 0) },
 		(h) => ({ mode: 2, power: between(h, -2, 0) ? 1400 : between(h, 0, 2) ? 7000 : 0 })],
 	["09-zeitplan-uebersteuert", { ...surplus(50, 3, 11000), ...phases(16000, 16000, 16000) },
 		(h) => (between(h, -1, 2) ? { mode: 3, power: 11000 } : { mode: 2, power: 0 })],

@@ -54,7 +54,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
     private readonly convertToStateLabel = ControllerEvseSingleShared.CONVERT_TO_STATE_MACHINE_LABEL(this.translate);
     private readonly convertToModeLabel = ControllerEvseSingleShared.CONVERT_TO_ACTUAL_MODE_LABEL(this.translate);
     private component: EdgeConfig.Component | null = null;
-    private isConnected: boolean = false;
+    private state: number | null = null;
     private baseMode: ControllerEvseSingleShared.Mode | null = null;
     private chargePoint: EvseChargepoint | null = null;
 
@@ -134,7 +134,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
         const state: number | null = values[component.id + "/StateMachine"] ?? null;
         const color = EvseSingleHomeComponent.getStateColor(state);
         const isConnected: boolean = state !== null && state >= ControllerEvseSingleShared.StateMachine.EV_CONNECTED;
-        this.isConnected = isConnected;
+        this.state = state;
         this.baseMode = values[component.id + "/_PropertyMode"] ?? null;
         const chargePointId = this.chargePoint?.component.id ?? null;
         const activePhases = ["CurrentL1", "CurrentL2", "CurrentL3"].filter(
@@ -213,7 +213,7 @@ export class EvseSingleHomeComponent extends AbstractFormlyComponent {
                 channel: new ChannelAddress(component.id, "ActualMode").toString(),
                 converter: (actualMode: number | null) =>
                     this.convertToModeLabel(
-                        ControllerEvseSingleShared.getShownMode(this.isConnected, actualMode, this.baseMode),
+                        ControllerEvseSingleShared.getShownMode(this.state, actualMode, this.baseMode),
                     ),
                 style: EvseSingleHomeComponent.LARGE,
                 cssClass: "ion-padding-top",
