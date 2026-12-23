@@ -57,3 +57,4 @@ Change risk: ? x ?, reason
 - Test: <!-- name; does it fail without the change? -->
 - Not checked: <!-- e.g. real device -->
 - Rules: <!-- AI only: link the AGENTS.md and skills really used, at their exact commit -->
+- Deviations: <!-- rule not followed and why, or "none" -->
