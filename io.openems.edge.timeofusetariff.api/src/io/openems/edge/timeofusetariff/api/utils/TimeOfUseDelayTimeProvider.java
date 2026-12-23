@@ -37,8 +37,9 @@ public record TimeOfUseDelayTimeProvider(//
 
 	@Override
 	public Delay onSuccessRunDelay(TimeOfUsePrices result) {
-		if (!result.hasDataInFuture(this.clock)) {
-			return Delay.immediate();
+		if (result == null // Mapping failed
+				|| !result.hasDataInFuture(this.clock)) {
+			return Delay.of(Duration.ofMinutes(10));
 		}
 
 		final var now = Instant.now(this.clock);
