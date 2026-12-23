@@ -324,6 +324,56 @@ class EvseEnergySchedulerTest {
 	}
 
 	@Test
+	void testManyChargePoints() {
+		final var clock = TestUtils.createDummyClock();
+		final var params = ImmutableList.<Params>builder();
+		for (var i = 0; i < 9; i++) {
+			params.add(createSingleCtrl(clock) //
+					.setCtrlSingleId("ctrlEvseSingle" + i) //
+					.setMode(Mode.MINIMUM) //
+					.build().getParams());
+		}
+		params.add(createSingleCtrl(clock) //
+				.setCtrlSingleId("ctrlEvseSingle9") //
+				.setMode(Mode.SURPLUS) //
+				.setChargePointAbilities(cp -> cp //
+						.setIsEvConnected(true)) //
+				.setTasks(JSCalendar.Tasks.<StoredUserEvent.GenericPayload>create(clock) //
+						.add(t -> t //
+								.setStart("00:15") //
+								.setDuration(Duration.ofMinutes(15)) //
+								.addRecurrenceRule(r -> r.setFrequency(DAILY)) //
+								.setPayload(StoredUserEvent.GenericPayload.byPayload("Manual",
+										new EvseManualUserEventDef.Payload(Mode.FORCE),
+										EvseManualUserEventDef.Payload.serializer())) //
+						).build()) //
+				.build().getParams());
+
+		final var config = EvseEnergyScheduler.ClusterEshConfig.from(//
+				DistributionStrategy.EQUAL_POWER, LogVerbosity.NONE, false, params.build());
+		final var esh = new DummyEnergySchedulable<>("Evse.Controller.Cluster", "ctrlEvseCluster0",
+				cmp -> EvseEnergyScheduler.buildEnergyScheduleHandler(cmp, () -> clock, () -> config))
+				.getEnergyScheduleHandler();
+		final var goc = EnergyScheduleTester.from(esh).goc;
+
+		// Not 4^10: only the last one can change its mode, due to the Manual Event
+		assertEquals(2, esh.modes().streamAll().count());
+
+		// The final schedule still shows the applied modes
+		final var gsc = GlobalScheduleContext.from(goc);
+		final var csc = esh.createScheduleContext();
+		final var expectedModes = new Mode[] { Mode.SURPLUS, Mode.FORCE, Mode.SURPLUS };
+		for (var i = 0; i < expectedModes.length; i++) {
+			final var period = goc.periods().get(i);
+			final var modeIndex = esh.simulate(period, gsc, csc, EnergyFlow.Model.from(gsc, period), 0,
+					Fitness.builder(), true);
+			final var jointMode = esh.modes().get(modeIndex);
+			assertEquals(Mode.MINIMUM, jointMode.getMode("ctrlEvseSingle0"));
+			assertEquals(expectedModes[i], jointMode.getMode("ctrlEvseSingle9"));
+		}
+	}
+
+	@Test
 	void testSmartEvent() {
 		final var clock = TestUtils.createDummyClock();
 		final var ctrl0 = createSingleCtrl(clock) //
