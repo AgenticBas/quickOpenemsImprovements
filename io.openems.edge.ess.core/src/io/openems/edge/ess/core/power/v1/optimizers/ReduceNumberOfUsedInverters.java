@@ -94,7 +94,9 @@ public class ReduceNumberOfUsedInverters {
 
 			final int testIndex;
 			if (firstUntestedIndex == 0 && lastUntestedIndex == testedSolutions.length - 1
-					&& this.lastLowestTrueIndex != -1) {
+					&& this.lastLowestTrueIndex != -1
+					// Number of Inverters might have changed since last run
+					&& this.lastLowestTrueIndex < testedSolutions.length) {
 				// reload best result of last run; if this run is similar, this approach will
 				// save some time
 				testIndex = this.lastLowestTrueIndex;

@@ -101,6 +101,16 @@ public class ReduceNumberOfUsedInvertersTest {
 		assertEquals("ess2", inv.getEssId());
 	}
 
+	@Test
+	public void testNumberOfInvertersDecreases() {
+		sut.apply(allInverters, TargetDirection.DISCHARGE, new ValidateFunction(allInverters, 4));
+
+		// Two ESS are removed at runtime
+		var remaining = allInverters.subList(0, 2);
+		var inverters = sut.apply(remaining, TargetDirection.DISCHARGE, new ValidateFunction(remaining, 1));
+		assertEquals(1, inverters.size());
+	}
+
 	/**
 	 * Dummy ValidateFunction. In reality this is done by
 	 * 'solveWithDisabledInverters' in {@link Solver}.
