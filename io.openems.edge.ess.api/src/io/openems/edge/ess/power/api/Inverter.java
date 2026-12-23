@@ -33,13 +33,13 @@ public abstract class Inverter {
 				yield new Inverter[] { //
 						phase == SinglePhase.L1 //
 								? new SinglePhaseInverter(essId, phase) //
-								: new DummyInverter(essId, phase.toSingleOrAllPhase), //
+								: new DummyInverter(essId, SingleOrAllPhase.L1), //
 						phase == SinglePhase.L2 //
 								? new SinglePhaseInverter(essId, phase) //
-								: new DummyInverter(essId, phase.toSingleOrAllPhase), //
+								: new DummyInverter(essId, SingleOrAllPhase.L2), //
 						phase == SinglePhase.L3 //
 								? new SinglePhaseInverter(essId, phase) //
-								: new DummyInverter(essId, phase.toSingleOrAllPhase) //
+								: new DummyInverter(essId, SingleOrAllPhase.L3) //
 				};
 			}
 			case ASYMMETRIC -> new Inverter[] { //
