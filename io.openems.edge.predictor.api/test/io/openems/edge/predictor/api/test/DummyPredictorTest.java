@@ -3,13 +3,16 @@ package io.openems.edge.predictor.api.test;
 import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.edge.predictor.api.test.DummyPredictorManagerTest.SUM_PRODUCTION_ACTIVE_POWER;
 import static java.time.temporal.ChronoUnit.MINUTES;
+import static java.time.temporal.ChronoUnit.SECONDS;
 import static org.junit.Assert.assertEquals;
 
 import java.time.Instant;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
+import io.openems.common.types.ChannelAddress;
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.predictor.api.prediction.Prediction;
@@ -45,6 +48,32 @@ public class DummyPredictorTest {
 		assertEquals(0, sut.getPrediction(SUM_PRODUCTION_ACTIVE_POWER).asArray().length);
 		clock.leap(15, MINUTES);
 		assertEquals(0, sut.getPrediction(SUM_PRODUCTION_ACTIVE_POWER).asArray().length);
+	}
+
+	@Test
+	public void testEmptyIsNotRecalculatedOnEachCall() throws OpenemsNamedException {
+		final var clock = createDummyClock();
+		final var cm = new DummyComponentManager(clock);
+		final var counter = new AtomicInteger();
+		var sut = new DummyPredictor("predictor0", cm, Prediction.EMPTY_PREDICTION, SUM_PRODUCTION_ACTIVE_POWER) {
+			@Override
+			protected Prediction createNewPrediction(ChannelAddress channelAddress) {
+				counter.incrementAndGet();
+				return super.createNewPrediction(channelAddress);
+			}
+		};
+
+		// One call per second, e.g. by a Controller in each Cycle
+		for (var i = 0; i < 60; i++) {
+			assertEquals(0, sut.getPrediction(SUM_PRODUCTION_ACTIVE_POWER).asArray().length);
+			clock.leap(1, SECONDS);
+		}
+		assertEquals(1, counter.get());
+
+		// Prediction gets available -> is used after one minute at the latest
+		sut.setPrediction(Prediction.from(Instant.now(clock), 1, 2, 3, 4));
+		assertEquals(4, sut.getPrediction(SUM_PRODUCTION_ACTIVE_POWER).asArray().length);
+		assertEquals(2, counter.get());
 	}
 
 }
