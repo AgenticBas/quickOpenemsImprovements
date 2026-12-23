@@ -96,9 +96,7 @@ public abstract class AbstractModbusApi extends AbstractOpenemsComponent
 		this.clock = clock;
 		super.activate(context, config.id(), config.alias(), config.enabled());
 
-		this.apiWorker.setTimeoutSeconds(config.apiTimeout() != null //
-				? config.apiTimeout() //
-				: 0 /* deactivate timeout */);
+		this.updateApiTimeout(config);
 
 		if (!this.isEnabled()) {
 			return;
@@ -119,7 +117,7 @@ public abstract class AbstractModbusApi extends AbstractOpenemsComponent
 
 		this.config = config;
 
-		this.apiWorker.setTimeoutSeconds(config.apiTimeout());
+		this.updateApiTimeout(config);
 
 		if (!this.isEnabled()) {
 			this.startApiWorker.deactivate();
@@ -129,6 +127,12 @@ public abstract class AbstractModbusApi extends AbstractOpenemsComponent
 		this.startApiWorker.modified(config.id());
 		this.updateComponents();
 
+	}
+
+	private void updateApiTimeout(CommonConfig config) {
+		this.apiWorker.setTimeoutSeconds(config.apiTimeout() != null //
+				? config.apiTimeout() //
+				: 0 /* deactivate timeout */);
 	}
 
 	@Override

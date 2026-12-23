@@ -29,6 +29,15 @@ public class ControllerApiModbusTcpReadOnlyImplTest {
 						.setLogVerbosity(LogVerbosity.NONE) //
 						.build()) //
 				.next(new TestCase()) //
+				.modified(MyTcpConfig.create(io.openems.edge.controller.api.modbus.readonly.tcp.Config.class) //
+						.setId("ctrl0") //
+						.setEnabled(false) // do not actually start server
+						.setComponentIds() //
+						.setMaxConcurrentConnections(10) //
+						.setPort(DEFAULT_PORT) //
+						.setLogVerbosity(LogVerbosity.NONE) //
+						.build()) //
+				.next(new TestCase()) //
 				.deactivate();
 	}
 }
