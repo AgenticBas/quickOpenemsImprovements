@@ -1,0 +1,80 @@
+name: PR rating
+
+# Reads lines like "Change risk: 2 x 4, reason" from the description of a pull request,
+# draws the table with all levels above them and sets the labels.
+on:
+  # Also works for pull requests from forks. Never check out or run their code here.
+  pull_request_target:
+    types: [opened, reopened, edited]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: pr-rating-${{ github.event.pull_request.number }}
+
+jobs:
+  rate:
+    if: contains(github.event.pull_request.body, 'risk:') || contains(github.event.pull_request.body, 'value:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Draw table and set labels
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > pr.json
+          jq '
+            def groups: {
+              "bug risk": {title: "Bug risk: if we change nothing", factors: ["likelihood", "impact"], dots: ["🟢", "🟡", "🟠", "🔴"]},
+              "feature value": {title: "Feature value: if we build this", factors: ["reach", "benefit"], dots: ["🔵", "🔵", "🔵", "🔵"]},
+              "change risk": {title: "Change risk: if we merge this", factors: ["likelihood", "impact"], dots: ["🟢", "🟡", "🟠", "🔴"]}
+            };
+            def levels: ["low", "medium", "high", "very high"];
+            def line: "^[\\s*-]*(?<group>bug risk|feature value|change risk)[\\s*]*:[\\s*]*(?<a>[0-9]+)\\s*[x×*]\\s*(?<b>[0-9]+)";
+
+            (.body // "" | gsub("\r"; "") | gsub("<!-- rating -->[\\s\\S]*?<!-- /rating -->\n*"; "")) as $text
+            | ($text | split("\n")) as $lines
+            # Same lines with blanked comments, so that examples in the template do not count
+            | ($text | gsub("(?<comment><!--[\\s\\S]*?-->)"; .comment | gsub("[^\n]"; " ")) | split("\n")) as $visible
+            | [$visible[] | capture(line; "i") | {group: (.group | ascii_downcase), a: (.a | tonumber), b: (.b | tonumber)}] as $ratings
+            | [$ratings[] | select(([.a, .b] | min) < 1 or ([.a, .b] | max) > 5) | "\(.group): \(.a) x \(.b)"] as $invalid
+            | [$ratings[]
+                | groups[.group] as $group
+                | (.a * .b) as $score
+                # Impact 5 is always at least high
+                | (if $score > 16 then 3 elif $score > 9 or ($group.factors[1] == "impact" and .b == 5) then 2 elif $score > 4 then 1 else 0 end) as $level
+                | {label: "\(.group): \(levels[$level])",
+                   row: ([$group.title, (range(4) | if . == $level then "\($group.dots[.]) **\(levels[.])**" else "⚪ \(levels[.])" end),
+                     "\($group.factors[0]) \(.a) of 5 × \($group.factors[1]) \(.b) of 5 = \($score) of 25"] | "| " + join(" | ") + " |")}] as $rows
+            | ([$visible | to_entries[] | select(.value | test(line; "i")) | .key] | first) as $first
+            | {
+                invalid: $invalid,
+                labels: [$rows[].label],
+                outdated: ([.labels[].name | select(test("^(bug risk|feature value|change risk): "))] - [$rows[].label]),
+                body: (if $first == null then $text else
+                  ($lines[:$first]
+                    + ["<!-- rating -->", "| | | | | | Score |", "| --- | --- | --- | --- | --- | --- |"] + [$rows[].row] + ["<!-- /rating -->", ""]
+                    + $lines[$first:]) | join("\n") end)
+              }' pr.json > rating.json
+
+          if jq -e '.invalid != []' rating.json > /dev/null; then
+            echo "::error::Only numbers from 1 to 5 are allowed: $(jq -r '.invalid | join(", ")' rating.json)"
+            exit 1
+          fi
+          if jq -e '.labels == []' rating.json > /dev/null; then
+            echo "No rating found, e.g. \"Change risk: 2 x 4, reason\""
+            exit 0
+          fi
+
+          if [ "$(jq -r '.body' rating.json)" != "$(jq -r '.body | gsub("\r"; "")' pr.json)" ]; then
+            jq '{body}' rating.json | gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" --input - --silent
+          fi
+          jq '{labels}' rating.json | gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --input - --silent
+          jq -r '.outdated[] | @uri' rating.json | while read -r LABEL; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/$LABEL" --silent
+          done

@@ -26,6 +26,7 @@ Main stacks: Java 25, Gradle, OSGi/bnd workspace, JUnit 5 (Jupiter), Angular/Ion
 
 - Work on a feature branch named `feature/<short-topic>` (e.g. `feature/kebab-case`). The only allowed exceptions are `dependabot/*` and `release/*` branches.
 - Never create a Git commit without asking the user first. Leave changes uncommitted for review; commit only after the user explicitly confirms (or asks you to commit).
+- Pull request descriptions follow `.github/PULL_REQUEST_TEMPLATE.md`. Do the rating steps in its comment in the given order and write only the lines with the two numbers and the reason. Never write the rating table, the score or the rating labels; `.github/workflows/pr-rating.yml` creates them.
 
 ## Java / Edge / Backend
 
