@@ -208,12 +208,16 @@ public class JSCalendar<PAYLOAD> {
 			return new Builder<PAYLOAD>(clock);
 		}
 
+		/** Less than the one day which is calculated in advance. */
+		private static final Duration REFILL_INTERVAL = Duration.ofHours(23);
+
 		public final Clock clock;
 		public final ImmutableList<Task<PAYLOAD>> tasks;
 
 		private final TreeSet<OneTask<PAYLOAD>> oneTasks;
 
 		private OneTask<PAYLOAD> lastActiveOneTask = null;
+		private ZonedDateTime nextRefill;
 
 		private Tasks(Clock clock, ImmutableList<Task<PAYLOAD>> tasks) {
 			this.clock = clock;
@@ -224,6 +228,7 @@ public class JSCalendar<PAYLOAD> {
 			this.oneTasks = oneTasks.isEmpty() //
 					? null // will never have any OneTasks
 					: oneTasks;
+			this.nextRefill = now.plus(REFILL_INTERVAL);
 		}
 
 		/**
@@ -240,12 +245,16 @@ public class JSCalendar<PAYLOAD> {
 			} else {
 				final var now = ZonedDateTime.now(this.clock);
 
-				if (this.oneTasks.size() <= 1) {
+				// Refill also by time: every Task adds at least one OneTask, even if it is days
+				// away, so the size alone is not sufficient.
+				if (this.oneTasks.size() <= 1 //
+						|| (!now.isBefore(this.nextRefill) && now.isBefore(this.oneTasks.getFirst().start))) {
 					// Last entry can have the wrong end-timestamp, so we clear it and refill the
 					// list with at least two OneTasks.
 					// There are corner-cases (e.g. recurrence with until) where this code gets
 					// executed on every Cycle.
 					this.oneTasks.clear();
+					this.nextRefill = now.plus(REFILL_INTERVAL);
 					var ots = this._getOneTasksBetween(now, now.plusDays(1));
 					this.oneTasks.addAll(ots);
 					if (ots.size() == 1) {

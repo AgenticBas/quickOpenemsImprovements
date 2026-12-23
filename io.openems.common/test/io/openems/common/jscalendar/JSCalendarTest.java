@@ -1030,6 +1030,38 @@ public class JSCalendarTest {
 	}
 
 	@Test
+	public void testTasks_getActiveOneTask_multipleTasksPerWeek() {
+		final var clock = createDummyClock(); // Wednesday
+		final var sut = JSCalendar.Tasks.<StringPayload>create(clock) //
+				.add(t -> t //
+						.setStart("06:00").setDuration(Duration.ofHours(2)) //
+						.addRecurrenceRule(b -> b.setFrequency(WEEKLY) //
+								.addByDay(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY)) //
+						.setPayload(new StringPayload("WORKDAY"))) //
+				.add(t -> t //
+						.setStart("08:00").setDuration(Duration.ofHours(2)) //
+						.addRecurrenceRule(b -> b.setFrequency(WEEKLY).addByDay(SATURDAY)) //
+						.setPayload(new StringPayload("SATURDAY"))) //
+				.add(t -> t //
+						.setStart("09:00").setDuration(Duration.ofHours(2)) //
+						.addRecurrenceRule(b -> b.setFrequency(WEEKLY).addByDay(SUNDAY)) //
+						.setPayload(new StringPayload("SUNDAY"))) //
+				.build();
+
+		for (var minute = 0; minute < 14 * 24 * 60; minute++) {
+			final var now = ZonedDateTime.now(clock);
+			final var expected = switch (now.getDayOfWeek()) {
+			case SATURDAY -> now.getHour() == 8 || now.getHour() == 9 ? "SATURDAY" : null;
+			case SUNDAY -> now.getHour() == 9 || now.getHour() == 10 ? "SUNDAY" : null;
+			default -> now.getHour() == 6 || now.getHour() == 7 ? "WORKDAY" : null;
+			};
+			final var actual = sut.getActiveOneTask();
+			assertEquals(now.toString(), expected, actual == null ? null : actual.payload().value());
+			clock.leap(1, MINUTES);
+		}
+	}
+
+	@Test
 	public void testUntilDateBeforeStart() {
 		var clock = createDummyClock();
 		var sut = JSCalendar.Task.<JsonObject>create() //
