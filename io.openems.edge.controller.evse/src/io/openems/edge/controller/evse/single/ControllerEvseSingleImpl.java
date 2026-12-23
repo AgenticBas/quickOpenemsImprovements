@@ -190,6 +190,7 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 				activePower != null && activePower == 0 //
 						? Mode.ZERO //
 						: mode);
+		setValue(this, ControllerEvseSingle.ChannelId.TARGET_MODE, mode);
 
 		final var state = this.stateMachine.getCurrentState();
 		setValue(this, ControllerEvseSingle.ChannelId.STATE_MACHINE, state);

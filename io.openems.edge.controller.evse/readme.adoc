@@ -35,6 +35,7 @@ The single controller workflow is:
 The `apply(...)` method does the following:
 
 - Writes the current `ACTUAL_MODE` channel, using `Mode.ZERO` when active power is zero.
+- Writes the `TARGET_MODE` channel with the applicable mode (base mode, schedule or smart charging), even while no power flows.
 - Updates the current state machine state in `Evse.Controller.Single.ChannelId.STATE_MACHINE`.
 - Checks whether an explicit phase-switch action must force a phase-switch state.
 - Builds a `Context` object and runs the nested state machine.

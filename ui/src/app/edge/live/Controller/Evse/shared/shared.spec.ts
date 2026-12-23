@@ -19,20 +19,21 @@ describe("ControllerEvseSingleShared", () => {
     });
 
     it("#getHint() explains pauses and phase switches only while charging with surplus", () => {
-        expect(getHint(translate, State.CHARGE_PAUSED, NO_POWER, Mode.SURPLUS)).toBe(HINT.PAUSED_SURPLUS);
-        expect(getHint(translate, State.PHASE_SWITCH_TO_THREE_PHASE, NO_POWER, Mode.SURPLUS)).toBe(
+        expect(getHint(translate, State.CHARGE_PAUSED, SURPLUS, Mode.SURPLUS)).toBe(HINT.PAUSED_SURPLUS);
+        expect(getHint(translate, State.PHASE_SWITCH_TO_THREE_PHASE, SURPLUS, Mode.SURPLUS)).toBe(
             HINT.PHASE_SWITCH_TO_THREE_PHASE,
         );
         expect(getHint(translate, State.PHASE_SWITCH_TO_SINGLE_PHASE, SURPLUS, Mode.SURPLUS)).toBe(
             HINT.PHASE_SWITCH_TO_SINGLE_PHASE,
         );
-        expect(getHint(translate, State.PHASE_SWITCH_TO_THREE_PHASE, NO_POWER, Mode.FORCE)).toBeNull();
+        expect(getHint(translate, State.CHARGE_PAUSED, SURPLUS, Mode.FORCE)).toBe(HINT.PAUSED_SURPLUS);
+        expect(getHint(translate, State.PHASE_SWITCH_TO_THREE_PHASE, FORCE, Mode.FORCE)).toBeNull();
     });
 
     it("#getHint() explains a schedule override, but not a charge that is just starting", () => {
         expect(getHint(translate, State.CHARGING, FORCE, Mode.SURPLUS)).toContain("takes priority");
         expect(getHint(translate, State.CHARGING, SURPLUS, Mode.SURPLUS)).toBeNull();
-        expect(getHint(translate, State.CHARGE_RESUMING, NO_POWER, Mode.SURPLUS)).toBeNull();
+        expect(getHint(translate, State.CHARGE_RESUMING, SURPLUS, Mode.SURPLUS)).toBeNull();
     });
 
     it("#getShownMode() replaces the ZERO of a charge point without power by the base mode", () => {
