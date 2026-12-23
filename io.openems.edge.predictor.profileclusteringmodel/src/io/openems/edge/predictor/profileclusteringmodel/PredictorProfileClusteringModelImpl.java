@@ -2,13 +2,12 @@ package io.openems.edge.predictor.profileclusteringmodel;
 
 import static io.openems.common.utils.DateUtils.roundDownToQuarter;
 import static io.openems.common.utils.ThreadPoolUtils.shutdownAndAwaitTermination;
-import static java.time.temporal.ChronoUnit.DAYS;
 import static org.osgi.service.component.annotations.ConfigurationPolicy.REQUIRE;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoField;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -196,11 +195,10 @@ public class PredictorProfileClusteringModelImpl extends AbstractPredictor
 	}
 
 	private Prediction createNewPredictionFromProfiles(List<Profile> profiles) {
-		var clock = this.componentManager.getClock();
-		var baseTime = Instant.now(clock).truncatedTo(DAYS);
-		var now = roundDownToQuarter(Instant.now(clock));
+		// Profiles start at midnight in local time
+		var now = roundDownToQuarter(ZonedDateTime.now(this.componentManager.getClock()));
 
-		int quarterHourIndex = (int) ChronoUnit.MINUTES.between(baseTime, now) / MINUTES_PER_QUARTER;
+		int quarterHourIndex = now.get(ChronoField.MINUTE_OF_DAY) / MINUTES_PER_QUARTER;
 
 		var values = IntStream.range(0, profiles.size())//
 				.flatMap(i -> {
@@ -213,7 +211,7 @@ public class PredictorProfileClusteringModelImpl extends AbstractPredictor
 				.boxed()//
 				.toArray(Integer[]::new);
 
-		return Prediction.from(now, values);
+		return Prediction.from(now.toInstant(), values);
 	}
 
 	private TrainingContext createTrainingContext() {

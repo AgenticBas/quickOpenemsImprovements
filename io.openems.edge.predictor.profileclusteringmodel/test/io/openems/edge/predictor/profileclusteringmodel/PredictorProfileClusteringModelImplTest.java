@@ -8,9 +8,11 @@ import static org.mockito.Mockito.when;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.Test;
@@ -86,6 +88,33 @@ public class PredictorProfileClusteringModelImplTest {
 		var prediction = sut.getPrediction(DUMMY_CHANNEL_ADDRESS);
 		assertEquals(now, prediction.getFirstTime());
 		assertArrayEquals(expectedPredictedValues, prediction.asArray());
+	}
+
+	@SuppressWarnings("unchecked")
+	@Test
+	public void testCreateNewPrediction_ShouldUseLocalTime() throws Exception {
+		// 10:00 in Berlin
+		var clock = Clock.fixed(Instant.parse("2025-07-17T08:00:00Z"), ZoneId.of("Europe/Berlin"));
+
+		var sut = new PredictorProfileClusteringModelImpl();
+		sut.setPredictionPersistenceService(mock(PredictionPersistenceService.class));
+
+		var orchestrator = mock(PredictionOrchestrator.class);
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("timedata", new DummyTimedata("timedata0")) //
+				.addReference("predictorConfig", new DummyPredictorConfig(_ -> orchestrator));
+
+		sut.onTrainingSuccess(new ModelBundle(mock(Clusterer.class), mock(Classifier.class), mock(OneHotEncoder.class),
+				clock.instant()));
+
+		// Value equals the quarter of the day
+		var values = IntStream.range(0, Profile.LENGTH).asDoubleStream().toArray();
+		when(orchestrator.predictProfiles(anyInt())).thenReturn(List.of(Profile.fromArray(0, values, values)));
+
+		var prediction = sut.getPrediction(DUMMY_CHANNEL_ADDRESS);
+		assertEquals(clock.instant(), prediction.getFirstTime());
+		assertEquals(Integer.valueOf(10 * 4), prediction.asArray()[0]);
 	}
 
 	@Test
