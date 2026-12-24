@@ -59,7 +59,7 @@
                     'oe-ci-font-family-bold': navigationService.headerTitle()?.useCiFont || message() !== null,
                   }"
                 >
-                  <span class="ion-padding-end ion-no-padding-right" [innerHTML]="message()"></span>
+                  <span oeFitText class="ion-padding-end ion-no-padding-right" [innerHTML]="message()"></span>
                 </ion-label>
                 <oe-system-status slot="end" class="ion-no-margin-left" [fontSize]="'xxx-large'"></oe-system-status>
               </ion-item>
@@ -78,7 +78,7 @@
                     'oe-ci-font-family-bold': navigationService.headerTitle()?.useCiFont || message() !== null,
                   }"
                 >
-                  <span #titleText style="display: block; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: manual">
+                  <span oeFitText>
                     @if (navigationService.headerTitle()?.icon; as icon) {
                       <ion-icon [name]="icon.name" style="vertical-align: middle; padding-right: 0.2rem"></ion-icon>
                     }

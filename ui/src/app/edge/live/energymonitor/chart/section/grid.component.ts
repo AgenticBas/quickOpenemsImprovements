@@ -170,10 +170,7 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
 
     protected getSquarePosition(square: SvgSquare, innerRadius: number): SvgSquarePosition {
         const x = (innerRadius - 5) * -1;
-        const y =
-            (square.length / 2) * -1 -
-            // Move up for grid-buy-price
-            (this.gridBuyPrice !== null ? 6 : 0);
+        const y = (square.length / 2) * -1;
         return new SvgSquarePosition(x, y);
     }
 
@@ -206,11 +203,7 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
 
     protected setElementHeight() {
         this.square.valueText.y = this.square.valueText.y - this.square.valueText.y * 0.3;
-        this.square.image.y =
-            this.square.image.y -
-            this.square.image.y * 0.3 +
-            // Move down for grid-buy-price
-            (this.gridBuyPrice !== null ? 12 : 0);
+        this.square.image.y = this.square.image.y - this.square.image.y * 0.3;
     }
 
     protected getSvgEnergyFlow(ratio: number, radius: number): SvgEnergyFlow {

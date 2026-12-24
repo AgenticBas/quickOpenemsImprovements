@@ -1,10 +1,11 @@
 // @ts-strict-ignore
-import { computed } from "@angular/core";
+import { computed, inject } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
 import * as d3 from "d3";
 import { v4 as uuidv4 } from "uuid";
 
+import { PlatFormService } from "src/app/platform.service";
 import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { GridMode, Service } from "src/app/shared/shared";
 import { DefaultTypes } from "../../../../../shared/type/defaulttypes";
@@ -181,6 +182,7 @@ export abstract class AbstractSection {
         return this.newNavigationRoute;
     });
 
+    private readonly platformService = inject(PlatFormService);
     private lastCurrentData: DefaultTypes.Summary | null = null;
 
     constructor(
@@ -350,10 +352,12 @@ export abstract class AbstractSection {
         const imageSize = Math.max(0, innerRadius / 2.5);
         const yText = imageSize / 4;
 
-        const fontsize = Math.max(14, yText - 3);
+        // SVG texts ignore the font size of the operating system. Limited, because the chart itself does not grow.
+        const fontScale = Math.min(1.5, Math.max(1, this.platformService.getDevice().getFontScale()));
+        const fontsize = Math.max(14 * fontScale, yText - 3);
         const yNumber = yText + 5 + fontsize;
 
-        const yImage = yNumber + 5;
+        const yImage = yNumber + 5 * fontScale;
         const length = yImage + imageSize;
 
         const xText = length / 2;
