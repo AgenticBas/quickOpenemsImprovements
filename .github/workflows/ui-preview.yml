@@ -5,6 +5,7 @@ name: UI Preview
 # tools/preview/pages.mjs lists all pages and shows those that belong to a changed file.
 # The other scripts show special states. Each names its files in the first line ("// Paths: <regex>").
 # Only scripts that match a changed file run. Without a match there is no comment.
+# A manual run takes all screenshots and publishes them on the branch "ui-preview-all".
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -170,3 +171,20 @@ jobs:
           else
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" > /dev/null
           fi
+
+      - name: Publish gallery of all pages
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Always a single commit on the branch "ui-preview-all", so that old images do not pile up
+          git init --quiet -b ui-preview-all /tmp/all && cp screenshots/after/*.png /tmp/all/
+          cd /tmp/all
+          {
+            echo "# UI preview of $GITHUB_REF_NAME (${GITHUB_SHA::7})"
+            for f in *.png; do echo; echo "## ${f%.png}"; echo; echo "![${f%.png}]($f)"; done
+          } > README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit --quiet -m "UI preview of $GITHUB_REF_NAME ($GITHUB_SHA)"
+          git push --quiet --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ui-preview-all
