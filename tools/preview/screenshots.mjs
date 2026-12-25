@@ -1,4 +1,5 @@
-// Takes screenshots of the OpenEMS UI for previews ("UI Preview" workflow).
+// Paths: ^ui/src/app/edge/live/Controller/Evse/
+// Takes screenshots of the EVSE pages for previews ("UI Preview" workflow).
 // Usage: node screenshots.mjs [baseUrl] [outDir]
 // Expects a running Edge simulator (start-edge.sh) and UI (ng serve with proxy.conf.json).
 import { chromium } from "playwright";
