@@ -115,6 +115,8 @@ export class Service extends AbstractService {
             /** Reload global translation files */
             this.translate.setTranslation(language.key, language.json, true);
             this.translate.use(language.key);
+            // Used by the browser, e.g. to hyphenate long words
+            document.documentElement.lang = language.key;
         } else {
             this.translate.use(Language.DEFAULT.key);
         }

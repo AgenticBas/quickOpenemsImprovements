@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from "@angular/core";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
+import { FitTextDirective } from "src/app/shared/directive/fit-text";
 import { ArrayIncludes } from "src/app/shared/pipe/array-includes/array-includes";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { NavigationLabelLineComponent } from "../label-line/label-line";
@@ -10,7 +11,7 @@ import { NavigationTree } from "../shared";
     selector: "oe-bottom-navigation-bar",
     templateUrl: "./bottom-navigation-bar.html",
     styleUrl: "./bottom-navigation-bar.scss",
-    imports: [CommonUiModule, ArrayIncludes, NavigationLabelLineComponent],
+    imports: [CommonUiModule, ArrayIncludes, FitTextDirective, NavigationLabelLineComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BottomNavigationBarComponent {

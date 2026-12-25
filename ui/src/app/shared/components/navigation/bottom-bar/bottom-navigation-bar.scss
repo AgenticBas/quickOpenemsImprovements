@@ -1,4 +1,16 @@
+// Grow with the label, e.g. if the smartphone uses a large system font
+ion-tab-bar {
+    height: auto;
+    min-height: 56px;
+    contain: layout paint style;
+    align-items: stretch;
+}
+
 ion-tab-button {
+    height: auto;
+    min-width: 0;
+    --padding-start: 2px;
+    --padding-end: 2px;
     white-space: initial;
     --color: var(--ion-color-tab-button, var(--ion-color-primary-contrast));
     --color-selected: var(--ion-color-tab-button, var(--ion-color-primary-contrast));
@@ -7,6 +19,7 @@ ion-tab-button {
 
     ion-label {
         white-space: initial;
+        text-overflow: clip;
     }
 
     &.tab-selected ion-label,

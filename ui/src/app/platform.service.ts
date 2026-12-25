@@ -155,6 +155,15 @@ class Device {
         return platform.width() <= Device.SMARTPHONE_BP;
     }
 
+    /**
+     * Gets the factor by which the operating system enlarges texts, e.g. for a large system font on Android.
+     *
+     * @returns The factor, 1 for the default font size
+     */
+    public getFontScale(): number {
+        return parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+    }
+
     public isTablet() {
         const deviceDetectorService = this.injector.get(DeviceDetectorService);
         return deviceDetectorService.isTablet();

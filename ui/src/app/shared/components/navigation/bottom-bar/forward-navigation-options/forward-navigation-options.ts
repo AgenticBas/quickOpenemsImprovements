@@ -17,6 +17,12 @@ import { NavigationTree } from "../../shared";
                 justify-content: left;
             }
         }
+
+        oe-navigation-label-line {
+            min-width: 0;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
     `,
 })
 export class ForwardNavigationOptions {

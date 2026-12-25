@@ -1,6 +1,6 @@
 @if (isAllowed()) {
   <ion-footer>
-    <ion-tab-bar slot="bottom" color="primary">
+    <ion-tab-bar slot="bottom" color="primary" oeFitText="ion-label">
       @for (tab of tabs(); let i = $index; track i) {
         @let isSelected = currentUrl() | arrIncludes: tab.routerLink.baseString;
         <ion-tab-button (click)="navigationService.navigateAbsolute(tab)" [selected]="isSelected" [attr.data-tutorial-id]="tab.tourId">
