@@ -3,6 +3,7 @@ package io.openems.edge.predictor.api.prediction;
 import static io.openems.common.utils.DateUtils.roundDownToQuarter;
 import static io.openems.common.utils.FunctionUtils.doNothing;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,9 +22,13 @@ import io.openems.edge.predictor.api.common.LogSeverity;
 
 public abstract class AbstractPredictor extends AbstractOpenemsComponent implements Predictor, OpenemsComponent {
 
+	/** Minimum time before trying again to create a missing {@link Prediction}. */
+	private static final Duration RETRY_DELAY = Duration.ofMinutes(1);
+
 	private final Logger log = LoggerFactory.getLogger(AbstractPredictor.class);
 
 	private final Map<ChannelAddress, Prediction> predictions = new HashMap<>();
+	private final Map<ChannelAddress, Instant> lastAttempts = new HashMap<>();
 
 	private ChannelAddress[] channelAdresses = new ChannelAddress[0];
 	private LogVerbosity logVerbosity = LogVerbosity.NONE;
@@ -83,13 +88,17 @@ public abstract class AbstractPredictor extends AbstractOpenemsComponent impleme
 
 	@Override
 	public Prediction getPrediction(ChannelAddress channelAddress) {
-		var now = roundDownToQuarter(Instant.now(this.getClockProvider().getClock()));
+		final var instant = Instant.now(this.getClockProvider().getClock());
+		final var now = roundDownToQuarter(instant);
+		final var lastAttempt = this.lastAttempts.get(channelAddress);
 		var prediction = this.predictions.get(channelAddress);
 		if (Optional.ofNullable(prediction) // handle first-request or unsupported channelAddress
 				.map(p -> p.getFirstTime()) // handle prediction is EMPTY_PREDICTION
 				.map(t -> now.isAfter(t)) // handle prediction is outdated
-				.orElse(true /* any null? */)) {
+				.orElseGet(() -> lastAttempt == null // any null? -> wait before trying again
+						|| Duration.between(lastAttempt, instant).abs().compareTo(RETRY_DELAY) >= 0)) {
 			// Create new prediction
+			this.lastAttempts.put(channelAddress, instant);
 			prediction = this.createNewPrediction(channelAddress);
 			this.predictions.put(channelAddress, prediction);
 		} else {
