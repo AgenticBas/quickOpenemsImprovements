@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { AbstractFlatWidget } from "src/app/shared/components/flat/abstract-flat-widget";
 import { Modal } from "src/app/shared/components/flat/flat";
-import { ModalComponent } from "../pages/home";
+import { EvseSingleHomeComponent } from "../pages/home";
 
 @Component({
     selector: "oe-controller-evse-single",
@@ -11,7 +11,7 @@ import { ModalComponent } from "../pages/home";
 })
 export class FlatComponent extends AbstractFlatWidget {
     protected readonly modalComponent: Modal = {
-        component: ModalComponent,
+        component: EvseSingleHomeComponent,
         componentProps: {
             component: this.component,
         },
@@ -19,7 +19,7 @@ export class FlatComponent extends AbstractFlatWidget {
 
     async presentModal() {
         const modal = await this.modalController.create({
-            component: ModalComponent,
+            component: EvseSingleHomeComponent,
             componentProps: {
                 component: this.component,
             },

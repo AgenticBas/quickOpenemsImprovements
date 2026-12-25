@@ -1,18 +1,26 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Aktivní režim"
-            },
             "ENERGY_SINCE_START": "Energie od začátku nabíjení",
+            "HINT": {
+                "ENERGY_LIMIT_REACHED": "Hotovo: požadované množství energie je nabito. Při příštím připojení začne nové nabíjení.",
+                "EV_STOP": "Auto momentálně neodebírá žádný proud. Možná je baterie plná nebo auto sleduje vlastní plán nabíjení. Jakmile bude chtít znovu proud, nabíjení bude pokračovat.",
+                "PAUSED_SURPLUS": "Solární energie teď úplně nestačí na minimální nabíjecí výkon. Jakmile bude opět dost přebytku z FV, nabíjení samo pokračuje.",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "Přebytek z FV teď nestačí na 3 fáze. Nabíjení za chvíli pokračuje jednofázově, aby do vozidla šlo co nejvíce solární energie.",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Přebytku z FV je více. Nabíjecí stanice přepíná na 3 fáze a na chvíli se kvůli tomu zastaví.",
+                "SCHEDULE_OVERRIDE": "Právě má přednost časový plán před režimem nabíjení {{mode}}. Poté nabíjení automaticky pokračuje v režimu {{mode}}."
+            },
             "POWER": "Výkon",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Nabíjení zakázáno",
+                "CHARGE_PAUSED": "Nabíjení pozastaveno",
+                "CHARGE_RESUMING": "Nabíjení pokračuje",
                 "CHARGING": "Nabíjí se",
-                "EV_CONNECTED": "EV připojeno",
-                "EV_NOT_CONNECTED": "EV není připojeno",
-                "FINISHED_ENERGY_SESSION_LIMIT": "Nabíjení ukončeno energetickým limitem",
-                "FINISHED_EV_STOP": "Nabíjení ukončeno vozidlem EV",
-                "LABEL": "Stav",
+                "EV_CONNECTED": "Auto připojeno",
+                "EV_NOT_CONNECTED": "Žádné auto nepřipojeno",
+                "FINISHED_ENERGY_SESSION_LIMIT": "Nabíjení ukončeno: dosažen limit energie",
+                "FINISHED_EV_STOP": "Auto právě nenabíjí",
+                "NOT_READY": "Nepřipraveno",
                 "PHASE_SWITCH": "Ruční přepínání fází",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Přepnutí na 1fázové",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Přepnutí na 3fázové"

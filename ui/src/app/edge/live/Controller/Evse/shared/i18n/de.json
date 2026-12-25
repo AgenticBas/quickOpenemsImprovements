@@ -1,18 +1,26 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Aktiver Modus"
-            },
             "ENERGY_SINCE_START": "Energie seit Ladebeginn",
+            "HINT": {
+                "ENERGY_LIMIT_REACHED": "Geschafft: Die gewünschte Energiemenge ist geladen. Beim nächsten Anstecken beginnt ein neuer Ladevorgang.",
+                "EV_STOP": "Das Auto nimmt gerade keinen Strom auf. Vielleicht ist der Akku voll oder das Auto folgt seinem eigenen Ladeplan. Sobald es wieder Strom möchte, lädt die Wallbox weiter.",
+                "PAUSED_SURPLUS": "Gerade reicht der Sonnenstrom nicht ganz für die Mindestladeleistung. Sobald wieder genug PV-Überschuss da ist, lädt die Wallbox von selbst weiter.",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "Der PV-Überschuss reicht gerade nicht für 3 Phasen. Die Wallbox lädt gleich 1-phasig weiter, damit möglichst viel Sonnenstrom ins Auto geht.",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Es gibt mehr PV-Überschuss. Die Wallbox schaltet auf 3 Phasen um und pausiert dafür kurz.",
+                "SCHEDULE_OVERRIDE": "Gerade hat ein Zeitplan Vorrang vor dem Lademodus {{mode}}. Danach geht es automatisch mit {{mode}} weiter."
+            },
             "POWER": "Leistung",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Ladevorgang deaktiviert",
+                "CHARGE_PAUSED": "Ladevorgang pausiert",
+                "CHARGE_RESUMING": "Ladevorgang wird fortgesetzt",
                 "CHARGING": "Lädt",
-                "EV_CONNECTED": "EV verbunden",
-                "EV_NOT_CONNECTED": "EV nicht verbunden",
-                "FINISHED_ENERGY_SESSION_LIMIT": "Ladevorgang beendet durch Energielimit",
-                "FINISHED_EV_STOP": "Ladevorgang beendet durch EV",
-                "LABEL": "Status",
+                "EV_CONNECTED": "Auto angesteckt",
+                "EV_NOT_CONNECTED": "Kein Auto angesteckt",
+                "FINISHED_ENERGY_SESSION_LIMIT": "Ladevorgang beendet: Energielimit erreicht",
+                "FINISHED_EV_STOP": "Auto lädt gerade nicht",
+                "NOT_READY": "Nicht bereit",
                 "PHASE_SWITCH": "Manuelles Phasenwechseln",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Wechsel auf 1-phasig",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Wechsel auf 3-phasig"
@@ -54,7 +62,6 @@
                 "DESCRIPTION": "Gibt einen festen Lademodus zwischen zwei Zeitpunkten vor.",
                 "TITLE": "Manuell"
             },
-
             "MISSING_BATTERY_CAPACITY": "Die konfigurierte Fahrzeugbatteriekapazität ist nicht verfügbar oder ungültig.",
             "MISSING_SESSION_ENERGY": "Die Lademenge ist ungültig oder fehlt. Bitte korrigieren Sie die Eingabe.",
             "MODE": "Lademodus",

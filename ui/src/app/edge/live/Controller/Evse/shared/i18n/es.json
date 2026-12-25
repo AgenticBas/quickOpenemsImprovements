@@ -1,18 +1,26 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Modo actual"
-            },
             "ENERGY_SINCE_START": "Energía desde el último inicio de carga",
+            "HINT": {
+                "ENERGY_LIMIT_REACHED": "Listo: se ha cargado la cantidad de energía deseada. La próxima vez que conecte un vehículo comenzará una nueva carga.",
+                "EV_STOP": "El coche no está tomando energía en este momento. Quizá la batería está llena o el coche sigue su propio plan de carga. En cuanto vuelva a pedir energía, la carga continúa.",
+                "PAUSED_SURPLUS": "Ahora mismo la energía solar no alcanza del todo para la potencia mínima de carga. En cuanto vuelva a haber suficiente excedente FV, la carga continúa sola.",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "El excedente FV no alcanza ahora para 3 fases. En un momento la carga continúa en 1 fase, para que llegue al vehículo la mayor cantidad posible de energía solar.",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Hay más excedente FV. El punto de carga cambia a 3 fases y para ello hace una breve pausa.",
+                "SCHEDULE_OVERRIDE": "Ahora mismo un horario tiene prioridad sobre el modo de carga {{mode}}. Después, la carga continúa automáticamente con {{mode}}."
+            },
             "POWER": "Potencia",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Carga desactivada",
+                "CHARGE_PAUSED": "Carga en pausa",
+                "CHARGE_RESUMING": "La carga se reanuda",
                 "CHARGING": "Cargando",
-                "EV_CONNECTED": "VE conectado",
-                "EV_NOT_CONNECTED": "VE no conectado",
-                "FINISHED_ENERGY_SESSION_LIMIT": "Carga finalizada por el límite de energía",
-                "FINISHED_EV_STOP": "Carga finalizada por el VE",
-                "LABEL": "Estado",
+                "EV_CONNECTED": "Coche conectado",
+                "EV_NOT_CONNECTED": "Ningún coche conectado",
+                "FINISHED_ENERGY_SESSION_LIMIT": "Carga finalizada: límite de energía alcanzado",
+                "FINISHED_EV_STOP": "El coche no está cargando",
+                "NOT_READY": "No preparado",
                 "PHASE_SWITCH": "Cambio de fases manual",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Cambio a monofásico",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Cambio a trifásico"

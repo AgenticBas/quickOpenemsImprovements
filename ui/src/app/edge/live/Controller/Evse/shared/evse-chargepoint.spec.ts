@@ -39,4 +39,14 @@ describe("EvseChargepoint", () => {
         expect(kebaWithoutS10?.hasPhaseSwitchingAbility()).toBe(false);
         await expectAsync(kebaWithoutS10?.showPhaseSwitching(Injector.NULL)).toBeResolvedTo(false);
     });
+
+    it("#getStatusIconName() picks the icon by device type, connection and active phases", () => {
+        const keba = getEvseChargepoint("Evse.ChargePoint.Keba.UDP", {});
+        expect(keba?.getStatusIconName(false, 0, null)).toBe("wallbox-not-connected.svg");
+        expect(keba?.getStatusIconName(true, 0, null)).toBe("wallbox-connected.svg");
+        expect(keba?.getStatusIconName(true, 0, 3)).toBe("wallbox-phase-switch-to-3.svg");
+
+        const alpitronic = getEvseChargepoint("Evse.ChargePoint.Alpitronic", {});
+        expect(alpitronic?.getStatusIconName(true, 3, null)).toBe("charging-station-3-phase.svg");
+    });
 });

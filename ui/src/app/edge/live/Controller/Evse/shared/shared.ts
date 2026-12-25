@@ -269,6 +269,46 @@ export namespace ControllerEvseSingleShared {
         };
     };
 
+    /**
+     * Gets a hint that explains why the charge point behaves as it does, if the state alone does not tell.
+     *
+     * @param translate The translate service
+     * @param state The current {@link StateMachine} state
+     * @param actualMode The currently applied mode, 0 to 3
+     * @param baseMode The configured base mode
+     * @returns The translated hint, null if no hint is needed
+     */
+    export function getHint(
+        translate: TranslateService,
+        state: number | null,
+        actualMode: number | null,
+        baseMode: Mode | null,
+    ): string | null {
+        const shownMode = getShownMode(state, actualMode, baseMode);
+        const isSurplus: boolean = shownMode === MODES.indexOf(Mode.SURPLUS);
+        switch (state) {
+            case StateMachine.CHARGE_PAUSED:
+                return isSurplus ? translate.instant("EVSE_SINGLE.HOME.HINT.PAUSED_SURPLUS") : null;
+            case StateMachine.PHASE_SWITCH_TO_THREE_PHASE:
+                return isSurplus ? translate.instant("EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_THREE_PHASE") : null;
+            case StateMachine.PHASE_SWITCH_TO_SINGLE_PHASE:
+                return isSurplus ? translate.instant("EVSE_SINGLE.HOME.HINT.PHASE_SWITCH_TO_SINGLE_PHASE") : null;
+            case StateMachine.FINISHED_EV_STOP:
+                return translate.instant("EVSE_SINGLE.HOME.HINT.EV_STOP");
+            case StateMachine.FINISHED_ENERGY_SESSION_LIMIT:
+                return translate.instant("EVSE_SINGLE.HOME.HINT.ENERGY_LIMIT_REACHED");
+            case StateMachine.CHARGING:
+            case StateMachine.CHARGE_RESUMING:
+                return isScheduleOverride(shownMode, baseMode)
+                    ? translate.instant("EVSE_SINGLE.HOME.HINT.SCHEDULE_OVERRIDE", {
+                          mode: CONVERT_TO_MODE_LABEL(translate)(baseMode),
+                      })
+                    : null;
+            default:
+                return null;
+        }
+    }
+
     export enum StateMachine {
         UNDEFINED = -1,
         EV_NOT_CONNECTED = 10,
@@ -310,6 +350,56 @@ export namespace ControllerEvseSingleShared {
         MINIMUM = "MINIMUM",
         SURPLUS = "SURPLUS",
         FORCE = "FORCE",
+    }
+
+    /** Modes in the order of their index in the ActualMode channel */
+    const MODES: Mode[] = [Mode.ZERO, Mode.MINIMUM, Mode.SURPLUS, Mode.FORCE];
+
+    /**
+     * Gets the mode to show.
+     *
+     * The Edge reports the actual mode ZERO whenever no power flows, e.g. during a pause or a phase switch. It is only
+     * meant literally if charging is disabled; otherwise the configured base mode is shown.
+     *
+     * @param state The current {@link StateMachine} state
+     * @param actualMode The currently applied mode, 0 to 3
+     * @param baseMode The configured base mode
+     * @returns The mode as index 0 to 3, null if unknown
+     */
+    export function getShownMode(
+        state: number | null,
+        actualMode: number | null,
+        baseMode: Mode | null,
+    ): number | null {
+        const isWithoutPower: boolean = actualMode === MODES.indexOf(Mode.ZERO);
+        if (isWithoutPower === false || state === StateMachine.CHARGE_DISABLED || baseMode === null) {
+            return actualMode;
+        }
+        return MODES.indexOf(baseMode);
+    }
+
+    /**
+     * Checks if a vehicle is plugged in.
+     *
+     * @param state The current {@link StateMachine} state
+     * @returns False only if no vehicle is connected or the state is unknown
+     */
+    export function isVehicleConnected(state: number | null): boolean {
+        switch (state) {
+            case null:
+            case StateMachine.UNDEFINED:
+            case StateMachine.EV_NOT_CONNECTED:
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    function isScheduleOverride(shownMode: number | null, baseMode: Mode | null): boolean {
+        if (shownMode === null || baseMode === null) {
+            return false;
+        }
+        return shownMode !== MODES.indexOf(baseMode);
     }
 
     /**

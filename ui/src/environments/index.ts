@@ -92,6 +92,8 @@ export interface Environment {
         readonly ENERGY_JOURNEY_FILLED: string | null;
         readonly BATTERY_EXTENSION: string | null;
         readonly WRAP_UP: string | null;
+        /** Theme specific assistant shown with hints, e.g. its name and icon; null shows a neutral info icon */
+        readonly ASSISTANT: { readonly NAME: string; readonly ICON: string } | null;
     };
     readonly images: {
         readonly EVSE: {
@@ -104,6 +106,8 @@ export interface Environment {
             readonly VOLTIE: string | null;
             readonly ALFEN: string | null;
             readonly SIMULATOR: string | null;
+            /** Folder with theme specific status icons, e.g. "wallbox-3-phase.svg"; null if not available */
+            readonly STATUS_ICONS: string | null;
         };
         readonly LOGO: {
             readonly DARK: string | null;

@@ -15,6 +15,7 @@ import { environment } from "src/environments";
  */
 export abstract class EvseChargepoint {
     public icon: PartialedIcon = { color: "normal", name: "oe-evcs" };
+    public readonly deviceType: "wallbox" | "charging-station" = "wallbox";
     public abstract img: OeImageComponent["img"];
 
     constructor(public readonly component: EdgeConfig.Component) {}
@@ -55,6 +56,31 @@ export abstract class EvseChargepoint {
 
     public hasPropertyValue<T>(propertyName: string, value: T): boolean {
         return this.component.hasPropertyValue<T>(propertyName, value);
+    }
+
+    /**
+     * Gets the file name of the theme specific status icon.
+     *
+     * @param isConnected True if a vehicle is connected
+     * @param activePhases The number of phases currently charging
+     * @param switchingToPhases The target number of phases while a phase switch is running, else null
+     * @returns The file name, e.g. "wallbox-3-phase.svg"
+     */
+    public getStatusIconName(
+        isConnected: boolean,
+        activePhases: 0 | 1 | 2 | 3,
+        switchingToPhases: 1 | 3 | null,
+    ): string {
+        if (isConnected === false) {
+            return `${this.deviceType}-not-connected.svg`;
+        }
+        if (switchingToPhases !== null) {
+            return `${this.deviceType}-phase-switch-to-${switchingToPhases}.svg`;
+        }
+        if (activePhases === 0) {
+            return `${this.deviceType}-connected.svg`;
+        }
+        return `${this.deviceType}-${activePhases}-phase.svg`;
     }
 
     public abstract hasPhaseSwitchingAbility(): boolean;
@@ -129,6 +155,7 @@ export class Alpitronic extends EvseChargepoint {
     public img = {
         url: environment.images.EVSE.ALPITRONIC,
     };
+    public override readonly deviceType: EvseChargepoint["deviceType"] = "charging-station";
     public override hasPhaseSwitchingAbility(): boolean {
         return false;
     }

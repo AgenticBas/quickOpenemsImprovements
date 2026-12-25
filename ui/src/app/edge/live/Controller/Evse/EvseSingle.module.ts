@@ -21,7 +21,6 @@ import { ModalComponent as EvseForecastPageComponent } from "./pages/forecast/fo
 import { ChartComponent } from "./pages/history/chart/power.chart";
 import { ChartComponent as StatusChartComponent } from "./pages/history/chart/status.chart";
 import { ModalComponent as EvseHistoryPageComponent } from "./pages/history/history";
-import { ModalComponent } from "./pages/home";
 import { EvsePhaseSwitchingComponent } from "./pages/phase-switching/phase-switching";
 import { EvseAddTaskComponent } from "./pages/schedule/task/add/add";
 import { UpdateAppConfigComponent } from "./pages/update-app-config/update-app-config";
@@ -53,7 +52,6 @@ import sv from "./shared/i18n/sv.json";
     ],
     declarations: [
         FlatComponent,
-        ModalComponent,
         ChargeModeComponent,
         EvseForecastPageComponent,
         EvseEnergyLimitComponent,

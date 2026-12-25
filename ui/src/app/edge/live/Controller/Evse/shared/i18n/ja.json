@@ -1,18 +1,26 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "現在のモード"
-            },
             "ENERGY_SINCE_START": "最後の充電開始からのエネルギー",
+            "HINT": {
+                "ENERGY_LIMIT_REACHED": "完了：設定したエネルギー量の充電が終わりました。次回車両を接続すると新しい充電が始まります。",
+                "EV_STOP": "車は現在電力を受け取っていません。バッテリーが満充電か、車が独自の充電スケジュールに従っている可能性があります。車が再び電力を必要とすると、充電が再開されます。",
+                "PAUSED_SURPLUS": "現在、太陽光発電が最低充電電力にわずかに足りません。PV余剰が十分になり次第、自動的に充電を再開します。",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "現在のPV余剰では3相充電に足りません。できるだけ多くの太陽光電力を車両に送るため、まもなく単相で充電を続けます。",
+                "PHASE_SWITCH_TO_THREE_PHASE": "PV余剰が増えました。充電器は3相に切り替えるため、短時間一時停止します。",
+                "SCHEDULE_OVERRIDE": "現在、スケジュールが充電モード「{{mode}}」より優先されています。その後は自動的に「{{mode}}」で充電を続けます。"
+            },
             "POWER": "電力",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "充電無効",
+                "CHARGE_PAUSED": "充電一時停止",
+                "CHARGE_RESUMING": "充電再開中",
                 "CHARGING": "充電中",
-                "EV_CONNECTED": "EV接続済み",
-                "EV_NOT_CONNECTED": "EV未接続",
-                "FINISHED_ENERGY_SESSION_LIMIT": "エネルギー制限により充電終了",
-                "FINISHED_EV_STOP": "EVにより充電終了",
-                "LABEL": "状態",
+                "EV_CONNECTED": "車が接続されています",
+                "EV_NOT_CONNECTED": "車が接続されていません",
+                "FINISHED_ENERGY_SESSION_LIMIT": "充電完了：エネルギー上限に到達",
+                "FINISHED_EV_STOP": "車は現在充電していません",
+                "NOT_READY": "準備未完了",
                 "PHASE_SWITCH": "手動フェーズ切替",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "単相へ切替",
                 "PHASE_SWITCH_TO_THREE_PHASE": "三相へ切替"

@@ -1,13 +1,13 @@
 import { CommonModule } from "@angular/common";
 import { NgModule } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
+import { ManagedConsumptionChartComponent } from "src/app/shared/components/chart/schedule-chart/managed-consumption-chart";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
 import { ModalModule } from "src/app/shared/components/modal/modal.module";
 import { ScheduleComponent } from "src/app/shared/components/schedule/schedule.component";
 import { SharedModule } from "src/app/shared/shared.module";
 import { Language } from "src/app/shared/type/language";
 import { ControllerBraiinsModeChartComponent } from "./new-navigation/chart/mode-chart";
-import { ControllerBraiinsManagedConsumptionChartComponent } from "./new-navigation/chart/power-chart";
 import { ControllerBraiinsHomeComponent } from "./new-navigation/new-navigation";
 import { ControllerBraiinsModeComponent } from "./pages/mode/mode";
 import { ControllerBraiinsScheduleComponent } from "./pages/schedule/schedule.component";
@@ -34,7 +34,7 @@ import sv from "./shared/i18n/sv.json";
         ControllerBraiinsScheduleComponent,
         ControllerBraiinsAddTaskComponent,
         ControllerBraiinsEditTaskComponent,
-        ControllerBraiinsManagedConsumptionChartComponent,
+        ManagedConsumptionChartComponent,
         ControllerBraiinsModeChartComponent,
     ],
     declarations: [ControllerBraiinsModeComponent],

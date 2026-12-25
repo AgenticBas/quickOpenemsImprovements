@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
+import { ManagedConsumptionChartComponent } from "src/app/shared/components/chart/schedule-chart/managed-consumption-chart";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
 import { Converter } from "src/app/shared/components/shared/converter";
@@ -18,7 +19,6 @@ import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils
 import { TimeLineChartComponent } from "../../../../../../shared/components/chart/timeline-chart/timeline-chart";
 import { ControllerBraiinsShared } from "../shared/shared";
 import { ControllerBraiinsModeChartComponent } from "./chart/mode-chart";
-import { ControllerBraiinsManagedConsumptionChartComponent } from "./chart/power-chart";
 
 @Component({
     selector: "oe-controller-braiins-home",
@@ -122,7 +122,7 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
                 },
                 {
                     type: "component-line",
-                    component: ControllerBraiinsManagedConsumptionChartComponent,
+                    component: ManagedConsumptionChartComponent,
                     inputs: {
                         edge,
                         refresh: false,

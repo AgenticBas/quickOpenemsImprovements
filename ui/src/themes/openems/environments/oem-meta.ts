@@ -69,6 +69,7 @@ export const OemMeta: BaseMeta = {
         ENERGY_JOURNEY: calendarOutline,
         ENERGY_JOURNEY_FILLED: calendar,
         WRAP_UP: null,
+        ASSISTANT: null,
     },
     images: {
         EVSE: {
@@ -81,6 +82,7 @@ export const OemMeta: BaseMeta = {
             VOLTIE: null,
             ALFEN: null,
             SIMULATOR: "assets/img/product_pictures/Evse.ChargePoint.Simulator.webp",
+            STATUS_ICONS: null,
         },
         LOGO: {
             DARK: null,

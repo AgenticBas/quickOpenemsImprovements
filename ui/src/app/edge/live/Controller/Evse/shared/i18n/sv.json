@@ -1,18 +1,26 @@
 {
     "EVSE_SINGLE": {
         "HOME": {
-            "ACTUAL_MODE": {
-                "LABEL": "Faktiskt läge"
-            },
             "ENERGY_SINCE_START": "Energi sedan senaste laddningsstart",
+            "HINT": {
+                "ENERGY_LIMIT_REACHED": "Klart: den önskade energimängden är laddad. Nästa gång ett fordon ansluts börjar en ny laddning.",
+                "EV_STOP": "Bilen tar inte emot någon ström just nu. Kanske är batteriet fullt eller så följer bilen sitt eget laddschema. Så snart den vill ha ström igen fortsätter laddningen.",
+                "PAUSED_SURPLUS": "Just nu räcker solelen inte riktigt till den minsta laddeffekten. Så snart det finns tillräckligt med solöverskott igen fortsätter laddningen av sig själv.",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "Solöverskottet räcker just nu inte till 3 faser. Laddningen fortsätter strax på 1 fas, så att så mycket solel som möjligt går till fordonet.",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Det finns mer solöverskott. Laddpunkten växlar till 3 faser och pausar kort för detta.",
+                "SCHEDULE_OVERRIDE": "Just nu har ett schema företräde framför laddläget {{mode}}. Därefter fortsätter laddningen automatiskt med {{mode}}."
+            },
             "POWER": "Effekt",
             "STATE_MACHINE": {
+                "CHARGE_DISABLED": "Laddning avaktiverad",
+                "CHARGE_PAUSED": "Laddning pausad",
+                "CHARGE_RESUMING": "Laddningen återupptas",
                 "CHARGING": "Laddar",
-                "EV_CONNECTED": "EV ansluten",
-                "EV_NOT_CONNECTED": "EV ej ansluten",
-                "FINISHED_ENERGY_SESSION_LIMIT": "Laddningen avslutad p.g.a. energigräns",
-                "FINISHED_EV_STOP": "Laddningen avslutad av fordonet",
-                "LABEL": "Status",
+                "EV_CONNECTED": "Bil ansluten",
+                "EV_NOT_CONNECTED": "Ingen bil ansluten",
+                "FINISHED_ENERGY_SESSION_LIMIT": "Laddningen avslutad: energigräns nådd",
+                "FINISHED_EV_STOP": "Bilen laddar inte just nu",
+                "NOT_READY": "Inte redo",
                 "PHASE_SWITCH": "Manuell fasomkoppling",
                 "PHASE_SWITCH_TO_SINGLE_PHASE": "Växla till enfas",
                 "PHASE_SWITCH_TO_THREE_PHASE": "Växla till trefas"
