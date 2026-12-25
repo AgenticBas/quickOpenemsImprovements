@@ -44,6 +44,20 @@ class TimeOfUseDelayTimeProviderTest {
 
 	}
 
+	@Test
+	void testRetryAfterUnusableResponse() {
+		final var clock = new TimeLeapClock(Instant.parse("2000-01-01T10:00:00.00Z"));
+		final var delayTimeProvider = new TimeOfUseDelayTimeProvider(clock);
+		final var outdated = TimeOfUsePrices.from(clock.instant().minus(Duration.ofDays(1)), 0.0);
+
+		for (var prices : new TimeOfUsePrices[] { null, TimeOfUsePrices.EMPTY_PRICES, outdated }) {
+			final var delay = assertInstanceOf(DelayTimeProvider.Delay.DurationDelay.class,
+					delayTimeProvider.onSuccessRunDelay(prices));
+			assertGreaterThan(Duration.ofMinutes(10), delay.getDuration());
+			assertLessThan(Duration.ofMinutes(11), delay.getDuration());
+		}
+	}
+
 	private static void assertLessThan(Duration expected, Duration actual) {
 		if (actual.compareTo(expected) > 0) {
 			throw new AssertionError("Expected " + actual + " to be less than " + expected);
