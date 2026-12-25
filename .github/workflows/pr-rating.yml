@@ -3,8 +3,7 @@ name: PR rating
 # Reads lines like "Change risk: 2 x 4, reason" from the description of a pull request,
 # draws the table with all levels above them and sets the labels.
 on:
-  # Also works for pull requests from forks. Never check out or run their code here.
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, edited]
 
 permissions:
@@ -15,7 +14,10 @@ concurrency:
 
 jobs:
   rate:
-    if: contains(github.event.pull_request.body, 'risk:') || contains(github.event.pull_request.body, 'value:')
+    # Pull requests from forks only get a read-only token
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (contains(github.event.pull_request.body, 'risk:') || contains(github.event.pull_request.body, 'value:'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
