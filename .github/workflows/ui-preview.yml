@@ -1,6 +1,11 @@
 name: UI Preview
 # Starts an OpenEMS Edge simulator (incl. simulated EVSE charge points) and the UI,
-# takes screenshots and posts them as a comment on the pull request.
+# takes screenshots before and after the change and posts them as a comment on the pull request.
+#
+# tools/preview/pages.mjs lists all pages and shows those that belong to a changed file.
+# The other scripts show special states. Each names its files in the first line ("// Paths: <regex>").
+# Only scripts that match a changed file run. Without a match there is no comment.
+# A manual run takes all screenshots and publishes them on the branch "ui-preview-all".
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -25,8 +30,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # HEAD^1 is the base branch
+
+      - name: Select screenshots that show the change
+        id: select
+        run: |
+          git diff --name-only HEAD^1 HEAD > /tmp/changed-files
+          SCRIPTS=""
+          PAGES=""
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            PAGES=$(node tools/preview/pages.mjs --select < /tmp/changed-files)
+          fi
+          for f in tools/preview/*.mjs; do
+            PATHS=$(sed -n '1s|^// Paths: ||p' "$f")
+            if [ "$GITHUB_EVENT_NAME" != pull_request ] \
+              || grep -qE "${PATHS:-^$}" /tmp/changed-files \
+              || { [ "$(basename "$f")" = pages.mjs ] && [ -n "$PAGES" ]; }; then
+              SCRIPTS+="$(basename "$f") "
+            fi
+          done
+          echo "Selected: $SCRIPTS (pages: $PAGES)"
+          echo "pages=$PAGES" >> "$GITHUB_OUTPUT"
+          echo "scripts=$SCRIPTS" >> "$GITHUB_OUTPUT"
 
       - name: Setup Java 25
+        if: steps.select.outputs.scripts != ''
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
@@ -34,11 +63,13 @@ jobs:
           cache: gradle
 
       - name: Setup Node.js
+        if: steps.select.outputs.scripts != ''
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
       - name: Setup Cache for Node.js
+        if: steps.select.outputs.scripts != ''
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -48,28 +79,49 @@ jobs:
           restore-keys: ${{ runner.os }}-node-
 
       - name: Build OpenEMS Edge
+        if: steps.select.outputs.scripts != ''
         run: ./gradlew buildEdge -x test --console=plain --warn
 
       - name: Start Edge simulator and UI
+        if: steps.select.outputs.scripts != ''
         run: |
           nohup tools/preview/start-edge.sh > edge.log 2>&1 &
           cd ui
           npm ci --prefer-offline --cache ~/.npm
           nohup node_modules/.bin/ng serve --build-target app:build:openems,openems-edge-docker \
             --proxy-config ../tools/preview/proxy.conf.json > ../ui.log 2>&1 &
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # UI of the base branch for the "before" screenshots
+            git worktree add --quiet /tmp/base HEAD^1
+            cp -r node_modules /tmp/base/ui/
+            cd /tmp/base/ui
+            nohup node_modules/.bin/ng serve --port 4201 --build-target app:build:openems,openems-edge-docker \
+              --proxy-config "$GITHUB_WORKSPACE/tools/preview/proxy.conf.json" > "$GITHUB_WORKSPACE/ui-base.log" 2>&1 &
+            timeout 600 bash -c 'until curl -sf http://localhost:4201 > /dev/null; do sleep 5; done'
+          fi
           timeout 600 bash -c 'until curl -sf http://localhost:4200 > /dev/null; do sleep 5; done'
           timeout 300 bash -c 'until (echo > /dev/tcp/localhost/8085) 2> /dev/null; do sleep 5; done'
 
       - name: Take screenshots
+        if: steps.select.outputs.scripts != ''
+        env:
+          SCRIPTS: ${{ steps.select.outputs.scripts }}
+          PAGES: ${{ steps.select.outputs.pages }}
         run: |
-          mkdir -p /tmp/pw && cp tools/preview/screenshots.mjs /tmp/pw/
+          mkdir -p /tmp/pw && cp tools/preview/*.mjs /tmp/pw/
           cd /tmp/pw
           npm install --no-save --no-audit --no-fund playwright@1
           npx playwright install --with-deps chromium
-          node screenshots.mjs http://localhost:4200 "$GITHUB_WORKSPACE/screenshots"
+          for f in $SCRIPTS; do
+            if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+              # May fail, e.g. if a page is new
+              node "$f" http://localhost:4201 "$GITHUB_WORKSPACE/screenshots/before" || true
+            fi
+            node "$f" http://localhost:4200 "$GITHUB_WORKSPACE/screenshots/after"
+          done
 
       - name: Upload screenshots and logs
-        if: always()
+        if: always() && steps.select.outputs.scripts != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-preview
@@ -77,9 +129,10 @@ jobs:
             screenshots/
             edge.log
             ui.log
+            ui-base.log
 
       - name: Publish screenshots on pull request
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.select.outputs.scripts != ''
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
@@ -91,15 +144,25 @@ jobs:
             "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" /tmp/pub \
             || { git init --quiet -b ui-preview /tmp/pub \
                  && git -C /tmp/pub remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"; }
-          mkdir -p "/tmp/pub/$DIR" && cp screenshots/*.png "/tmp/pub/$DIR/"
+          mkdir -p "/tmp/pub/$DIR" && cp -r screenshots/. "/tmp/pub/$DIR/"
           cd /tmp/pub
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add . && git commit --quiet -m "UI preview for #$PR ($SHA)" && git push --quiet origin ui-preview
 
           BODY="<!-- ui-preview -->"$'\n'"### UI-Vorschau für ${SHA::7}"$'\n\n'
-          for f in "$DIR"/*.png; do
-            BODY+="**$(basename "$f" .png)**"$'\n'"![$(basename "$f")](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/ui-preview/$f)"$'\n\n'
+          URL="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/ui-preview/$DIR"
+          for f in "$DIR"/after/*.png; do
+            NAME=$(basename "$f")
+            BODY+="**${NAME%.png}**"$'\n\n'
+            if cmp -s "$DIR/before/$NAME" "$f"; then
+              BODY+="Unverändert"$'\n\n'
+            elif [ -f "$DIR/before/$NAME" ]; then
+              BODY+="| Vorher | Nachher |"$'\n'"|---|---|"$'\n'
+              BODY+="| ![vorher]($URL/before/$NAME) | ![nachher]($URL/after/$NAME) |"$'\n\n'
+            else
+              BODY+="![nachher]($URL/after/$NAME)"$'\n\n'
+            fi
           done
           ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
             --jq '[.[] | select(.body | startswith("<!-- ui-preview -->"))][0].id // empty')
@@ -108,3 +171,20 @@ jobs:
           else
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$BODY" > /dev/null
           fi
+
+      - name: Publish gallery of all pages
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Always a single commit on the branch "ui-preview-all", so that old images do not pile up
+          git init --quiet -b ui-preview-all /tmp/all && cp screenshots/after/*.png /tmp/all/
+          cd /tmp/all
+          {
+            echo "# UI preview of $GITHUB_REF_NAME (${GITHUB_SHA::7})"
+            for f in *.png; do echo; echo "## ${f%.png}"; echo; echo "![${f%.png}]($f)"; done
+          } > README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit --quiet -m "UI preview of $GITHUB_REF_NAME ($GITHUB_SHA)"
+          git push --quiet --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ui-preview-all
