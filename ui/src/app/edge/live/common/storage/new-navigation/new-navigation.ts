@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
 import { TranslateService } from "@ngx-translate/core";
+import { PlatFormService } from "src/app/platform.service";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
 import { JsCalendar } from "src/app/shared/components/schedule/js-calendar-task";
@@ -225,6 +226,7 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
         const source = SharedEssModes.getSource(config);
         if (source != null && (source.type === "single-controller" || hasSchedule)) {
             const component = source.component;
+            const isLargeFont = injector.get(PlatFormService).getDevice().getFontScale() > 1;
             lines.push({
                 type: "channel-line",
                 name: translate.instant("GENERAL.MODE"),
@@ -236,7 +238,11 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
                     source.type === "single-controller"
                         ? SharedEssModes.createModeLabelConverter(translate)
                         : Utils.CONVERT_TIME_OF_USE_TARIFF_STATE(translate),
-                style: { name: { fontSize: "large" }, value: { fontSize: "large" } },
+                style: {
+                    name: { fontSize: "large" },
+                    // With a large system font, long names of modes are hyphenated instead of cut off
+                    value: { fontSize: "large", ...(isLargeFont && { hyphens: "auto", minWidth: "55vw" }) },
+                },
                 cssClass: "ion-padding-top",
             });
             if (source.type === "single-controller" && SharedEssOneShot.isSupportedEdgeVersion(edge)) {
@@ -322,7 +328,8 @@ export const ESS_CHARGE_OR_DISCHARGE =
     (translate: TranslateService): Converter =>
     (raw): string => {
         const displayText = (power: string, color: "danger" | "success" | "inherit", text: string): string => {
-            return `<span>${power}&nbsp;<ion-label color="${color}">${text}</ion-label></span>`;
+            // Break before the text if required, but not between number and unit
+            return `<span>${power.replace(" ", "&nbsp;")} <ion-label color="${color}">${text}</ion-label></span>`;
         };
 
         return Converter.IF_NUMBER(raw, (value) => {
